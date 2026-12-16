@@ -1,0 +1,9 @@
+numpy
+scipy
+matplotlib
+meshcat
+control
+gymnasium
+torch
+stable-baselines3
+tensorboard

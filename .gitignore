@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+runs/
+logs/
+checkpoints/
+wandb/
+*.png
+!docs/**/*.png
+*.mp4
+!results/**/*.mp4
+course_reference/
+*.pdf
