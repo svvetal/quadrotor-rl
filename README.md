@@ -5,7 +5,7 @@ CMU 16-665 Air Mobility course simulator (3D quadrotor only). Learned policies a
 course's classical controllers (cascaded PD, PD + integral) plus L1 adaptive and Neural-Fly-style control, on a
 fixed suite of 5 tasks x 9 conditions (wind, random physics, payload, weak motors, delay).
 
-**Status:** complete (Stages 0-6). **Report:** [paper/report.pdf](paper/report.pdf) ·
+**Status:** complete (Stages 0-6). **Report:** [paper/corl/report.pdf](paper/corl/report.pdf) (CoRL format) ·
 **Full robustness table:** [results/summary_final.md](results/summary_final.md)
 
 **Headline results**
@@ -105,7 +105,7 @@ scripts/evaluate_*.py       → results/*.json → results/summary_*.md, results
 
 ## Results
 
-Report: [`paper/report.pdf`](paper/report.pdf) ·
+Report: [`paper/corl/report.pdf`](paper/corl/report.pdf) ·
 robustness summary: [`results/summary_final.md`](results/summary_final.md) · videos: `results/videos/`.
 
 | Controller | Nominal crash / median RMSE | Stress (6 conditions) | Random physics |

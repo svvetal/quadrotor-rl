@@ -16,3 +16,8 @@ course_reference/
 paper/*.aux
 paper/*.log
 paper/*.out
+paper/corl/*.aux
+paper/corl/*.log
+paper/corl/*.out
+paper/corl/*.blg
+paper/corl/*.bbl
