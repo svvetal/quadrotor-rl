@@ -1,0 +1,92 @@
+{
+ "cascaded_pd|setpoint|dr_random": {
+  "crash_rate": 0.0,
+  "rmse": 0.2815123222050319,
+  "rmse_late": 0.2891825264986909,
+  "n": 10
+ },
+ "cascaded_pd|helix|dr_random": {
+  "crash_rate": 0.5,
+  "rmse": 0.58469230317052,
+  "rmse_late": 0.3187974926976808,
+  "n": 10
+ },
+ "cascaded_pd|figure8|dr_random": {
+  "crash_rate": 0.0,
+  "rmse": 0.40975070265888675,
+  "rmse_late": 0.3029016278335902,
+  "n": 10
+ },
+ "cascaded_pd|fast_figure8|dr_random": {
+  "crash_rate": 1.0,
+  "rmse": 0.8821929436267458,
+  "rmse_late": NaN,
+  "n": 10
+ },
+ "cascaded_pd|random|dr_random": {
+  "crash_rate": 0.09999999999999998,
+  "rmse": 0.3258829166258862,
+  "rmse_late": 0.2990615994112568,
+  "n": 20
+ },
+ "cascaded_pid|setpoint|dr_random": {
+  "crash_rate": 0.0,
+  "rmse": 0.16086731510731447,
+  "rmse_late": 0.13226112683962354,
+  "n": 10
+ },
+ "cascaded_pid|helix|dr_random": {
+  "crash_rate": 0.5,
+  "rmse": 0.5805316891934234,
+  "rmse_late": 0.3186554600545739,
+  "n": 10
+ },
+ "cascaded_pid|figure8|dr_random": {
+  "crash_rate": 0.09999999999999998,
+  "rmse": 0.3302108187449603,
+  "rmse_late": 0.14704498228826826,
+  "n": 10
+ },
+ "cascaded_pid|fast_figure8|dr_random": {
+  "crash_rate": 1.0,
+  "rmse": 0.8791746149749251,
+  "rmse_late": NaN,
+  "n": 10
+ },
+ "cascaded_pid|random|dr_random": {
+  "crash_rate": 0.09999999999999998,
+  "rmse": 0.24092298206177398,
+  "rmse_late": 0.17247052610489252,
+  "n": 20
+ },
+ "l1_adaptive|setpoint|dr_random": {
+  "crash_rate": 0.0,
+  "rmse": 0.049503721385525695,
+  "rmse_late": 0.049985666577382334,
+  "n": 10
+ },
+ "l1_adaptive|helix|dr_random": {
+  "crash_rate": 0.7,
+  "rmse": 0.6584482645251234,
+  "rmse_late": 0.2877442094355161,
+  "n": 10
+ },
+ "l1_adaptive|figure8|dr_random": {
+  "crash_rate": 0.09999999999999998,
+  "rmse": 0.2858486289193658,
+  "rmse_late": 0.0708144577650704,
+  "n": 10
+ },
+ "l1_adaptive|fast_figure8|dr_random": {
+  "crash_rate": 1.0,
+  "rmse": 0.9370617841337651,
+  "rmse_late": NaN,
+  "n": 10
+ },
+ "l1_adaptive|random|dr_random": {
+  "crash_rate": 0.09999999999999998,
+  "rmse": 0.15311674502990588,
+  "rmse_late": 0.08771554651120654,
+  "n": 20
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "action": "srt",
+ "steps": 60000000,
+ "n_envs": 256,
+ "dr": false,
+ "eval_freq": 2000000,
+ "threads": 2,
+ "seed": 0,
+ "name": "race_ppo_srt_s0",
+ "algo": "ppo",
+ "task": "race"
+}

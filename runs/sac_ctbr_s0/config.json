@@ -1,0 +1,116 @@
+{
+ "algo": "sac",
+ "steps": 2000000,
+ "n_envs": 16,
+ "obs": "base",
+ "hist_len": 20,
+ "action": "ctbr",
+ "dr": false,
+ "wind": "none",
+ "seed": 0,
+ "eval_freq": 100000,
+ "device": "cuda",
+ "threads": 2,
+ "log_std_init": -1.6,
+ "lr": 0.0005,
+ "n_steps": 64,
+ "batch": 4096,
+ "epochs": 10,
+ "sac_grad_steps": 2,
+ "sac_batch": 512,
+ "rma": false,
+ "name": "sac_ctbr_s0",
+ "out": "runs",
+ "env": {
+  "episode_s": 5.0,
+  "obs": "base",
+  "action": "ctbr",
+  "hist_len": 20,
+  "dr": false,
+  "dr_ranges": {
+   "mass": [
+    0.85,
+    1.25
+   ],
+   "inertia": [
+    0.8,
+    1.25
+   ],
+   "arm": [
+    0.95,
+    1.05
+   ],
+   "t2t": [
+    0.8,
+    1.2
+   ],
+   "motor_gain": [
+    0.85,
+    1.0
+   ],
+   "tau_motor": [
+    0.0,
+    0.03
+   ],
+   "delay": [
+    0,
+    2
+   ],
+   "noise": [
+    0.5,
+    1.5
+   ]
+  },
+  "wind": {
+   "kind": "none",
+   "const_max": 1.0,
+   "sin_amp_max": 1.0,
+   "sin_freq": [
+    0.2,
+    1.5
+   ],
+   "gust_std": 0.0,
+   "gust_tau": 0.5,
+   "drag_max": 0.0
+  },
+  "noise": true,
+  "traj_mix": [
+   0.2,
+   0.3,
+   0.2,
+   0.3
+  ],
+  "a_max": 6.0,
+  "init_pos": 0.3,
+  "init_vel": 0.3,
+  "init_tilt_deg": 20.0,
+  "init_omega": 1.0,
+  "rest_start_frac": 0.3,
+  "w_pos": 2.0,
+  "w_vel": 0.2,
+  "w_omega": 0.05,
+  "w_tilt": 0.5,
+  "w_dact": 0.1,
+  "alive": 1.0,
+  "crash_penalty": 20.0,
+  "crash_dist": 2.0,
+  "fixed_traj": null,
+  "fixed_params": null,
+  "exact_start": false,
+  "auto_reset": true
+ },
+ "scenarios": [
+  [
+   "helix",
+   "nominal"
+  ],
+  [
+   "figure8",
+   "nominal"
+  ],
+  [
+   "random",
+   "nominal"
+  ]
+ ]
+}

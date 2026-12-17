@@ -1,0 +1,15 @@
+{
+ "teacher": "runs/ppo_srt_rma_s0",
+ "hist_len": 30,
+ "iters": 300,
+ "n_envs": 256,
+ "rollout": 200,
+ "buffer_iters": 5,
+ "grad_steps": 50,
+ "batch": 4096,
+ "eval_every": 25,
+ "threads": 2,
+ "seed": 0,
+ "name": "ppo_srt_rma_student_s0",
+ "action": "srt"
+}

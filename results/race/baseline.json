@@ -1,0 +1,418 @@
+{
+ "cascaded_pd": {
+  "best": {
+   "seg_time": 0.849999999999999,
+   "finish_rate": 1.0,
+   "lap_time": 5.932,
+   "mean_gates": 14.0
+  },
+  "sweep": [
+   {
+    "seg_time": 2.0,
+    "finish_rate": 1.0,
+    "lap_time": 13.996500000000001,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.95,
+    "finish_rate": 1.0,
+    "lap_time": 13.646,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.9,
+    "finish_rate": 1.0,
+    "lap_time": 13.2975,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.8499999999999999,
+    "finish_rate": 1.0,
+    "lap_time": 12.945500000000001,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.7999999999999998,
+    "finish_rate": 1.0,
+    "lap_time": 12.596,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.7499999999999998,
+    "finish_rate": 1.0,
+    "lap_time": 12.245500000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.6999999999999997,
+    "finish_rate": 1.0,
+    "lap_time": 11.895,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.6499999999999997,
+    "finish_rate": 1.0,
+    "lap_time": 11.5445,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.5999999999999996,
+    "finish_rate": 1.0,
+    "lap_time": 11.194999999999999,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.5499999999999996,
+    "finish_rate": 1.0,
+    "lap_time": 10.844,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.4999999999999996,
+    "finish_rate": 1.0,
+    "lap_time": 10.494000000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.4499999999999995,
+    "finish_rate": 1.0,
+    "lap_time": 10.1435,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.3999999999999995,
+    "finish_rate": 1.0,
+    "lap_time": 9.791000000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.3499999999999994,
+    "finish_rate": 1.0,
+    "lap_time": 9.440999999999999,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.2999999999999994,
+    "finish_rate": 1.0,
+    "lap_time": 9.09,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.2499999999999993,
+    "finish_rate": 1.0,
+    "lap_time": 8.739999999999998,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.1999999999999993,
+    "finish_rate": 1.0,
+    "lap_time": 8.389500000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.1499999999999992,
+    "finish_rate": 1.0,
+    "lap_time": 8.0365,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.0999999999999992,
+    "finish_rate": 1.0,
+    "lap_time": 7.6850000000000005,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.0499999999999992,
+    "finish_rate": 1.0,
+    "lap_time": 7.334999999999999,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.9999999999999991,
+    "finish_rate": 1.0,
+    "lap_time": 6.985000000000001,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.9499999999999991,
+    "finish_rate": 1.0,
+    "lap_time": 6.635,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.899999999999999,
+    "finish_rate": 1.0,
+    "lap_time": 6.28,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.849999999999999,
+    "finish_rate": 1.0,
+    "lap_time": 5.932,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.7999999999999989,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 6.0
+   },
+   {
+    "seg_time": 0.7499999999999989,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 5.8
+   },
+   {
+    "seg_time": 0.6999999999999988,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.6499999999999988,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.5999999999999988,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.5499999999999987,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.49999999999999867,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 1.0
+   },
+   {
+    "seg_time": 0.4499999999999986,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 1.0
+   },
+   {
+    "seg_time": 0.3999999999999986,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 0.0
+   }
+  ]
+ },
+ "l1_adaptive": {
+  "best": {
+   "seg_time": 0.849999999999999,
+   "finish_rate": 1.0,
+   "lap_time": 5.9325,
+   "mean_gates": 14.0
+  },
+  "sweep": [
+   {
+    "seg_time": 2.0,
+    "finish_rate": 1.0,
+    "lap_time": 13.996500000000001,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.95,
+    "finish_rate": 1.0,
+    "lap_time": 13.645,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.9,
+    "finish_rate": 1.0,
+    "lap_time": 13.2955,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.8499999999999999,
+    "finish_rate": 1.0,
+    "lap_time": 12.944999999999999,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.7999999999999998,
+    "finish_rate": 1.0,
+    "lap_time": 12.595,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.7499999999999998,
+    "finish_rate": 1.0,
+    "lap_time": 12.245000000000001,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.6999999999999997,
+    "finish_rate": 1.0,
+    "lap_time": 11.895,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.6499999999999997,
+    "finish_rate": 1.0,
+    "lap_time": 11.545,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.5999999999999996,
+    "finish_rate": 1.0,
+    "lap_time": 11.194999999999999,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.5499999999999996,
+    "finish_rate": 1.0,
+    "lap_time": 10.845,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.4999999999999996,
+    "finish_rate": 1.0,
+    "lap_time": 10.494000000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.4499999999999995,
+    "finish_rate": 1.0,
+    "lap_time": 10.1435,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.3999999999999995,
+    "finish_rate": 1.0,
+    "lap_time": 9.791000000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.3499999999999994,
+    "finish_rate": 1.0,
+    "lap_time": 9.44,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.2999999999999994,
+    "finish_rate": 1.0,
+    "lap_time": 9.09,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.2499999999999993,
+    "finish_rate": 1.0,
+    "lap_time": 8.739999999999998,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.1999999999999993,
+    "finish_rate": 1.0,
+    "lap_time": 8.389500000000002,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.1499999999999992,
+    "finish_rate": 1.0,
+    "lap_time": 8.0365,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.0999999999999992,
+    "finish_rate": 1.0,
+    "lap_time": 7.6850000000000005,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 1.0499999999999992,
+    "finish_rate": 1.0,
+    "lap_time": 7.334999999999999,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.9999999999999991,
+    "finish_rate": 1.0,
+    "lap_time": 6.985000000000001,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.9499999999999991,
+    "finish_rate": 1.0,
+    "lap_time": 6.635,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.899999999999999,
+    "finish_rate": 1.0,
+    "lap_time": 6.28,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.849999999999999,
+    "finish_rate": 1.0,
+    "lap_time": 5.9325,
+    "mean_gates": 14.0
+   },
+   {
+    "seg_time": 0.7999999999999989,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 6.0
+   },
+   {
+    "seg_time": 0.7499999999999989,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 5.4
+   },
+   {
+    "seg_time": 0.6999999999999988,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.6499999999999988,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.5999999999999988,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.5499999999999987,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 2.0
+   },
+   {
+    "seg_time": 0.49999999999999867,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 1.0
+   },
+   {
+    "seg_time": 0.4499999999999986,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 1.0
+   },
+   {
+    "seg_time": 0.3999999999999986,
+    "finish_rate": 0.0,
+    "lap_time": null,
+    "mean_gates": 0.0
+   }
+  ]
+ }
+}
