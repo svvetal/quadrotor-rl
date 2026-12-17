@@ -55,6 +55,39 @@ Interactive 3D replays (orbit, zoom, scrub) of the same flights: open any `resul
 | [![MeshCat figure-8](results/figures/meshcat/stage1_figure8.gif)](results/videos/meshcat/stage1_figure8.mp4) | |
 | **Figure-8, nominal:** cascaded PD vs PPO (thrust + rates, rotor thrusts) | |
 
+## How it works
+
+```
+course_sim/quadrotor.py     original 16-665 3D dynamics + cascaded PD (as submitted)
+        │  ported, batched (matches to 1e-9)
+        ▼
+quadrl/dynamics.py          N drones in numpy, randomisable mass / inertia / motors / lag / delay / wind
+        │
+        ▼
+quadrl/env.py               SB3 VecEnv, 256 drones; actions: 4 rotor thrusts (srt) or thrust + body rates (ctbr)
+        │                   obs: base | + L1 disturbance estimate (l1) | + privileged params (priv, RMA teacher)
+        ▼
+scripts/train.py            PPO (CPU) / SAC (GPU)  →  runs/<name>/best_model.zip
+scripts/train_adaptation.py RMA phase 2: 1-D CNN on 0.5 s history → latent z (student)
+scripts/train_race.py       gate-racing PPO
+        │
+        ▼
+quadrl/evaluate.py          fixed suite: {helix, figure-8, random} × {nominal, wind, payload, weak motor, delay, DR}
+scripts/evaluate_*.py       → results/*.json → results/summary_*.md, results/videos/
+```
+
+**Stages:**
+
+0. Batched simulator port and classical baselines: cascaded PD, PD + integral, L1 adaptive,
+   and Neural-Fly-style.
+1. PPO and SAC under nominal conditions, comparing the two action spaces.
+2. Domain randomisation of mass, inertia, motors, lag and wind.
+3. Adaptation. One approach is a DATT-style L1 disturbance-estimate input. The other is RMA,
+   which trains a privileged teacher and then a history-only student.
+4. Robustness stress tests.
+5. Gate racing.
+6. Report.
+
 ## Layout
 
 | Path | What |
@@ -100,3 +133,18 @@ Stages 0-6 are complete. Use `best_model.zip` (many PPO runs oscillate late in t
 out, so `python quadrotor.py 2` raises `NameError: K_P`); the working, batched port is in `quadrl/`.
 
 Course handout PDF is kept locally only (git-ignored).
+
+## Reproduce
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/train.py --algo ppo --action ctbr --dr --wind random --obs l1 --steps 60000000 --name ppo_ctbr_l1_s0
+.venv/bin/python scripts/evaluate_policies.py --all --conditions all
+.venv/bin/python scripts/aggregate.py
+.venv/bin/python scripts/evaluate_race.py
+```
+
+The full list of training jobs is in `jobs/laptop_v7.txt`. Training ran on a laptop
+(16 cores, RTX 3050) through `scripts/run_queue.py`, which caps the number of jobs, memory
+and CPU priority. PPO 60M steps takes about 2.5 to 3.5 h on 2 threads, and SAC 3M steps
+about 1.5 h on the GPU.
