@@ -44,6 +44,8 @@ The same five scenes rendered in MeshCat with the Crazyflie 2 mesh from the cour
 (`course_sim/crazyflie2.stl`, drawn 3x size so it stays visible). Click a GIF for the MP4.
 Rendered by [`scripts/render_meshcat.py`](scripts/render_meshcat.py) (headless Chrome capture).
 
+Interactive 3D replays (orbit, zoom, scrub) of the same flights: open any `results/meshcat/*.html` in a browser after downloading it. Re-render with `scripts/meshcat_video.py`.
+
 | | |
 |---|---|
 | [![MeshCat gate racing](results/figures/meshcat/stage5_race_ppo_ctbr_vs_spline_pd.gif)](results/videos/meshcat/stage5_race_ppo_ctbr_vs_spline_pd.mp4) | [![MeshCat figure-8 with payload](results/figures/meshcat/stage3_figure8_payload_ppo_l1_vs_classical.gif)](results/videos/meshcat/stage3_figure8_payload_ppo_l1_vs_classical.mp4) |
