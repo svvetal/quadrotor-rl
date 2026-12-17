@@ -38,6 +38,21 @@ fixed suite of 5 tasks x 9 conditions (wind, random physics, payload, weak motor
 
 Full-resolution MP4s are in [`results/videos/`](results/videos/).
 
+## MeshCat videos
+
+The same five scenes rendered in MeshCat with the Crazyflie 2 mesh from the course simulator
+(`course_sim/crazyflie2.stl`, drawn 3x size so it stays visible). Click a GIF for the MP4.
+Rendered by [`scripts/render_meshcat.py`](scripts/render_meshcat.py) (headless Chrome capture).
+
+| | |
+|---|---|
+| [![MeshCat gate racing](results/figures/meshcat/stage5_race_ppo_ctbr_vs_spline_pd.gif)](results/videos/meshcat/stage5_race_ppo_ctbr_vs_spline_pd.mp4) | [![MeshCat figure-8 with payload](results/figures/meshcat/stage3_figure8_payload_ppo_l1_vs_classical.gif)](results/videos/meshcat/stage3_figure8_payload_ppo_l1_vs_classical.mp4) |
+| **Gate racing:** PPO racer (blue) vs spline + cascaded PD (red) | **Figure-8, 1.4x payload:** PPO + L1 input vs cascaded PD and L1 adaptive |
+| [![MeshCat RMA student in wind](results/figures/meshcat/stage3_random_wind_rma_student.gif)](results/videos/meshcat/stage3_random_wind_rma_student.mp4) | [![MeshCat helix](results/figures/meshcat/stage1_helix_ppo_ctbr_vs_cascaded.gif)](results/videos/meshcat/stage1_helix_ppo_ctbr_vs_cascaded.mp4) |
+| **Random trajectory, strong wind:** RMA student (history only) vs cascaded PD | **Helix, nominal:** PPO thrust + rates vs cascaded PD |
+| [![MeshCat figure-8](results/figures/meshcat/stage1_figure8.gif)](results/videos/meshcat/stage1_figure8.mp4) | |
+| **Figure-8, nominal:** cascaded PD vs PPO (thrust + rates, rotor thrusts) | |
+
 ## Layout
 
 | Path | What |
