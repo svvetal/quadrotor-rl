@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 230" role="img" aria-label="Project workflow: simulate, randomise, train, adapt, stress test" font-family="Inter, Helvetica Neue, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs><rect width="1000" height="230" fill="#fff"/>
+<rect x="14" y="24" width="178" height="118" rx="8" fill="#f3f4f6" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="103.0" y="59.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">1. Simulate</text>
+<text x="103.0" y="80.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">256 drones in parallel</text>
+<text x="103.0" y="99.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">100 Hz rigid-body</text>
+<text x="103.0" y="118.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">physics</text>
+<rect x="212" y="24" width="178" height="118" rx="8" fill="#f3f4f6" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="301.0" y="59.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">2. Randomise</text>
+<text x="301.0" y="80.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">mass, inertia, motors,</text>
+<text x="301.0" y="99.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">delay, noise, wind</text>
+<text x="301.0" y="118.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">new for every flight</text>
+<path d="M192 83L210 83" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="410" y="24" width="178" height="118" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="499.0" y="59.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">3. Train</text>
+<text x="499.0" y="80.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">PPO or SAC learns to</text>
+<text x="499.0" y="99.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">track paths and</text>
+<text x="499.0" y="118.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">race through gates</text>
+<path d="M390 83L408 83" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="608" y="24" width="178" height="118" rx="8" fill="#e8f5f1" stroke="#0f8a6d" stroke-width="1.5"/>
+<text x="697.0" y="59.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">4. Adapt</text>
+<text x="697.0" y="80.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">student infers the</text>
+<text x="697.0" y="99.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">hidden physics from</text>
+<text x="697.0" y="118.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">0.3 s of flight history</text>
+<path d="M588 83L606 83" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="806" y="24" width="178" height="118" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="895.0" y="59.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">5. Stress test</text>
+<text x="895.0" y="80.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">same flights for</text>
+<text x="895.0" y="99.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">learned and classical</text>
+<text x="895.0" y="118.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">controllers</text>
+<path d="M786 83L804 83" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M895 142L895 186L499 186L499 145" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="697" y="210" font-size="14" fill="#57606a" font-weight="400" text-anchor="middle">failures found here decide what to train next</text>
+</svg>

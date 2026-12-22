@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">
+<canvas id="out" width="1280" height="720"></canvas>
+<script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<script type="module">
+// Draws one flight file from dump_flights.py. render.mjs steps frame(k) and grabs the canvas.
+import * as T from 'three';
+const W = 1280, H = 720, DT = 0.04;
+const S = await (await fetch('/flight.json')).json();
+const out = document.getElementById('out').getContext('2d');
+const chartH = S.chart ? 170 : 0, top = 62, vh = H - top - chartH, vw = Math.floor(W / S.panels.length);
+const r = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+r.setSize(vw, vh, false); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const BAD = new T.Color('#c62f2f');
+
+function drone(color) {
+  const g = new T.Group(), a = 0.0325, body = new T.MeshStandardMaterial({color, roughness: .5});
+  const dark = new T.MeshStandardMaterial({color: '#2b2f36', roughness: .6});
+  const add = (geo, m, x = 0, y = 0, z = 0, rz = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; o.castShadow = true; g.add(o); return o; };
+  add(new T.BoxGeometry(.034, .026, .012), body);
+  for (const s of [1, -1]) add(new T.BoxGeometry(2 * a * Math.SQRT2, .006, .004), dark, 0, 0, 0, s * Math.PI / 4);
+  const disc = new T.MeshStandardMaterial({color, transparent: true, opacity: .45, side: T.DoubleSide});
+  if (!S.swarm) for (const x of [a, -a]) for (const y of [a, -a]) {
+    const m = add(new T.CylinderGeometry(.0045, .0045, .012, 10), dark, x, y, .004); m.rotation.x = Math.PI / 2;
+    const d = add(new T.CylinderGeometry(.023, .023, .001, 28), disc, x, y, .012); d.rotation.x = Math.PI / 2;
+  } else for (const x of [a, -a]) for (const y of [a, -a]) { const d = add(new T.CylinderGeometry(.022, .022, .002, 12), disc, x, y, .006); d.rotation.x = Math.PI / 2; }
+  g.userData = {mats: [body, disc]}; g.scale.setScalar(S.scale); return g;
+}
+const v3 = p => new T.Vector3(...p);
+const panels = S.panels.map(P => {
+  const sc = new T.Scene(); sc.background = new T.Color('#f6f7f9');
+  sc.add(new T.HemisphereLight('#ffffff', '#cfd6df', 1.7));
+  const all = P.ref.concat(P.gates ? P.gates.map(g => g.slice(0, 3)) : []);
+  const zmin = S.cam.floor != null ? S.cam.floor : P.gates ? 0 : Math.min(...all.map(p => p[2])) - .55, c = S.cam.at, R = S.cam.dist;
+  const sun = new T.DirectionalLight('#ffffff', 1.7); sun.position.set(c[0] + R * .3, c[1] - R * .3, c[2] + R); sun.target.position.set(...c);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -R * .7, right: R * .7, top: R * .7, bottom: -R * .7, near: .1, far: R * 3}); sc.add(sun, sun.target);
+  const floor = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({color: '#e6eaef', roughness: 1}));
+  floor.position.z = zmin; floor.receiveShadow = true; sc.add(floor);
+  const grid = new T.GridHelper(40, 80, '#b9c2cd', '#cdd4dc'); grid.rotation.x = Math.PI / 2; grid.position.z = zmin + .002; sc.add(grid);
+  sc.fog = new T.Fog('#f6f7f9', R * 1.6, R * 4);
+  const ref = new T.CatmullRomCurve3(P.ref.map(v3));
+  sc.add(new T.Mesh(new T.TubeGeometry(ref, 400, R * .0011, 5), new T.MeshBasicMaterial({color: '#9aa3af'})));
+  for (const [x, y, z, yaw] of P.gates || []) {
+    const t = new T.Mesh(new T.TorusGeometry(.5, .035, 12, 56), new T.MeshStandardMaterial({color: '#e3a008', roughness: .4}));
+    t.castShadow = true; t.position.set(x, y, z); t.rotation.set(Math.PI / 2, yaw + Math.PI / 2, 0, 'XYZ'); 
+    t.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(Math.cos(yaw), Math.sin(yaw), 0)); sc.add(t);
+    const pole = new T.Mesh(new T.CylinderGeometry(.015, .015, z - .5, 8), new T.MeshStandardMaterial({color: '#aeb5bf'}));
+    if (z > .5) { pole.rotation.x = Math.PI / 2; pole.position.set(x, y, (z - .5) / 2); sc.add(pole); }
+  }
+  const ds = P.drones.map(D => {
+    const g = drone(D.color); sc.add(g); let trail = null, box = null;
+    if (!S.swarm) {
+      const n = D.p.length, geo = new T.TubeGeometry(new T.CatmullRomCurve3(D.p.map(v3)), n - 1, R * .0024, 6);
+      // CatmullRom getPoint(u) is uniform in the control points, so rebuild positions per frame index
+      const cv = new T.CatmullRomCurve3(D.p.map(v3)); cv.getPointAt = cv.getPoint; cv.getTangentAt = cv.getTangent;
+      geo.dispose(); const g2 = new T.TubeGeometry(cv, n - 1, R * .0024, 6);
+      trail = new T.Mesh(g2, new T.MeshBasicMaterial({color: D.color, transparent: true, opacity: .8})); sc.add(trail);
+    }
+    if (D.payload) { box = new T.Mesh(new T.BoxGeometry(.032, .032, .026), new T.MeshStandardMaterial({color: '#8a5a2b'})); box.position.z = -.021; box.castShadow = true; g.add(box); }
+    return {D, g, trail, box};
+  });
+  const cam = new T.PerspectiveCamera(38, vw / vh, .05, 200); cam.up.set(0, 0, 1);
+  return {P, sc, cam, ds};
+});
+const font = (s, w = 400) => `${w} ${s}px "Inter","Helvetica Neue",Arial,"Liberation Sans",sans-serif`;
+const text = (s, x, y, f, c = '#1b1f24', al = 'left') => { out.font = f; out.fillStyle = c; out.textAlign = al; out.fillText(s, x, y); };
+window.frame = k => {
+  const t = k * DT;
+  out.fillStyle = '#fff'; out.fillRect(0, 0, W, H);
+  text(S.title, 24, 39, font(24, 600)); text(`t = ${t.toFixed(1)} s`, W - 24, 39, font(20), '#57606a', 'right');
+  panels.forEach(({P, sc, cam, ds}, i) => {
+    let up = 0;
+    for (const {D, g, trail, box} of ds) {
+      const j = Math.min(k, D.p.length - 1), q = D.q[j];
+      g.position.set(...D.p[j]); g.quaternion.set(q[1], q[2], q[3], q[0]);
+      const bad = D.crash != null && t >= D.crash; if (!bad) up++;
+      if (bad && !g.userData.bad) { g.userData.bad = 1; g.userData.mats.forEach(m => m.color.copy(BAD)); }
+      if (trail) { const from = Math.max(0, j - 70); trail.geometry.setDrawRange(from * 36, (j - from) * 36); }
+      if (box) box.visible = t >= D.payload[0] && t < D.payload[1];
+    }
+    const e = S.cam.elev * Math.PI / 180, a = (S.cam.azim + S.cam.spin * t) * Math.PI / 180, d = S.cam.dist, c = S.cam.at;
+    cam.position.set(c[0] + d * Math.cos(e) * Math.cos(a), c[1] + d * Math.cos(e) * Math.sin(a), c[2] + d * Math.sin(e)); cam.lookAt(...c);
+    r.render(sc, cam); out.drawImage(r.domElement, i * vw, top);
+    if (i) { out.fillStyle = '#fff'; out.fillRect(i * vw - 3, top, 6, vh); }
+    const x = i * vw + 24;
+    if (P.title) text(P.title, x, top + 34, font(21, 600));
+    if (P.count) { text(`${up} of ${ds.length} still flying`, x, top + 62, font(19)); if (up < ds.length) text('red = crashed', x, top + 86, font(16), '#c62f2f'); }
+    let y = top + 34; for (const {D} of ds) if (D.label) { out.fillStyle = D.color; out.fillRect(x, y - 13, 18, 14); text(D.label, x + 28, y, font(19)); y += 28; }
+  });
+  if (S.chart) {
+    const C = S.chart, x0 = 80, x1 = W - 250, y0 = H - 30, y1 = H - chartH + 34, N = S.frames - 1;
+    const X = j => x0 + (x1 - x0) * j / N, Y = v => y0 - (y0 - y1) * Math.min(v, C.ymax) / C.ymax;
+    if (C.span) { out.fillStyle = '#f3ece3'; out.fillRect(X(C.span[0] / DT), y1, X(C.span[1] / DT) - X(C.span[0] / DT), y0 - y1); text(C.note, X(C.span[0] / DT) + 8, y1 + 16, font(14), '#7a5a34'); }
+    out.lineWidth = 1; for (const f of [0, .5, 1]) { const v = C.ymax * f; out.strokeStyle = '#d8dde3'; out.beginPath(); out.moveTo(x0, Y(v)); out.lineTo(x1, Y(v)); out.stroke(); text(Math.round(v), x0 - 10, Y(v) + 5, font(14), '#57606a', 'right'); }
+    text(C.label, 24, H - chartH + 20, font(15), '#57606a');
+    for (let s = 0; s <= N * DT; s += 2) text(s + ' s', X(s / DT), H - 10, font(14), '#57606a', 'center');
+    C.lines.forEach((L, m) => { out.strokeStyle = L.color; out.lineWidth = 2.5; out.beginPath(); for (let j = 0; j <= Math.min(k, L.y.length - 1); j++) if (L.y[j] != null) out.lineTo(X(j), Y(L.y[j])); out.stroke();
+      const v = L.y[Math.min(k, L.y.length - 1)]; out.fillStyle = L.color; out.fillRect(x1 + 20, y1 + 6 + m * 30, 14, 14); text(`${L.label.replace('RL policy ', 'RL ').replace(' control', '')}: ${v == null ? 'crashed' : v.toFixed(0) + ' cm'}`, x1 + 42, y1 + 19 + m * 30, font(15)); });
+  }
+  return document.getElementById('out').toDataURL('image/jpeg', .93);
+};
+window.ready = S.frames;
+</script>

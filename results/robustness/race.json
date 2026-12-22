@@ -1,0 +1,62 @@
+{
+ "n": 1000,
+ "laps": 2,
+ "racers": {
+  "spline_pd_0.85": {
+   "nominal": {
+    "finish_rate": 1.0,
+    "mean_gates": 14.0,
+    "lap_time": 5.931720000000001,
+    "lap_time_best": 5.93
+   },
+   "random_physics": {
+    "finish_rate": 0.493,
+    "mean_gates": 10.032,
+    "lap_time": 5.9340162271805275,
+    "lap_time_best": 5.92
+   }
+  },
+  "spline_pd_1.0": {
+   "nominal": {
+    "finish_rate": 1.0,
+    "mean_gates": 14.0,
+    "lap_time": 6.984985000000001,
+    "lap_time_best": 6.98
+   },
+   "random_physics": {
+    "finish_rate": 1.0,
+    "mean_gates": 14.0,
+    "lap_time": 6.986555,
+    "lap_time_best": 6.9750000000000005
+   }
+  },
+  "race_ppo_ctbr_s0": {
+   "nominal": {
+    "finish_rate": 1.0,
+    "mean_gates": 14.0,
+    "lap_time": 3.8845500000000004,
+    "lap_time_best": 3.87
+   },
+   "random_physics": {
+    "finish_rate": 0.514,
+    "mean_gates": 9.655,
+    "lap_time": 3.9714785992217903,
+    "lap_time_best": 3.765
+   }
+  },
+  "race_ppo_srt_s0": {
+   "nominal": {
+    "finish_rate": 1.0,
+    "mean_gates": 14.0,
+    "lap_time": 4.650425,
+    "lap_time_best": 4.585
+   },
+   "random_physics": {
+    "finish_rate": 0.18,
+    "mean_gates": 6.455,
+    "lap_time": 4.775250000000001,
+    "lap_time_best": 4.3950000000000005
+   }
+  }
+ }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" role="img" aria-label="Reinforcement learning loop: observation, policy, action, simulator, reward" font-family="Inter, Helvetica Neue, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs><rect width="1000" height="330" fill="#fff"/>
+<rect x="20" y="60" width="250" height="130" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="145.0" y="92.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Observation (34 numbers)</text>
+<text x="145.0" y="113.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">position and velocity error</text>
+<text x="145.0" y="132.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">attitude, body rates</text>
+<text x="145.0" y="151.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">next 0.4 s of the path</text>
+<text x="145.0" y="170.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">last action</text>
+<rect x="375" y="60" width="250" height="130" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="500.0" y="101.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Policy network</text>
+<text x="500.0" y="122.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">2 hidden layers of 256</text>
+<text x="500.0" y="141.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">trained with PPO (40-60M steps)</text>
+<text x="500.0" y="160.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">or SAC (2-3M steps)</text>
+<rect x="730" y="60" width="250" height="130" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="855.0" y="111.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Action, 100 times a second</text>
+<text x="855.0" y="132.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">total thrust + 3 body rates</text>
+<text x="855.0" y="151.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">or 4 rotor thrusts directly</text>
+<rect x="730" y="238" width="250" height="72" rx="8" fill="#f3f4f6" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="855.0" y="269.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Drone simulator</text>
+<text x="855.0" y="290.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">random physics and wind</text>
+<rect x="375" y="238" width="250" height="72" rx="8" fill="#e8f5f1" stroke="#0f8a6d" stroke-width="1.5"/>
+<text x="500.0" y="269.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Reward</text>
+<text x="500.0" y="290.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">stay close, fly smoothly, don't crash</text>
+<path d="M270 125L372 125" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M625 125L727 125" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M855 190L855 235" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M730 274L628 274" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M500 238L500 193" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="512" y="220" font-size="14" fill="#57606a" font-weight="400" text-anchor="start">improves the policy</text>
+<path d="M855 310L855 322L145 322L145 193" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="157" y="220" font-size="14" fill="#57606a" font-weight="400" text-anchor="start">new state</text>
+<text x="20" y="36" font-size="17" fill="#1b1f24" font-weight="600" text-anchor="start">The training loop</text>
+</svg>

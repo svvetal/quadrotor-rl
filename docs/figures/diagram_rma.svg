@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-label="Rapid Motor Adaptation: teacher with true physics, student with history only" font-family="Inter, Helvetica Neue, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs><rect width="1000" height="420" fill="#fff"/>
+<text x="20" y="32" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="start">Phase 1, in simulation: the teacher is told the true physics</text>
+<rect x="20" y="52" width="210" height="84" rx="8" fill="#f3f4f6" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="125.0" y="80.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">True physics</text>
+<text x="125.0" y="101.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">mass, inertia, motors,</text>
+<text x="125.0" y="120.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">delay, disturbance (14)</text>
+<rect x="290" y="52" width="170" height="84" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="375.0" y="89.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Encoder</text>
+<text x="375.0" y="110.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">small network</text>
+<rect x="520" y="52" width="150" height="84" rx="8" fill="#e8f5f1" stroke="#0f8a6d" stroke-width="1.5"/>
+<text x="595.0" y="89.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Latent z</text>
+<text x="595.0" y="110.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">8 numbers</text>
+<rect x="760" y="52" width="220" height="84" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="870.0" y="89.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Policy</text>
+<text x="870.0" y="110.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">trained with PPO</text>
+<path d="M230 94L287 94" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M460 94L517 94" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M670 94L757 94" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="20" y="236" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="start">Phase 2, deployable: the student infers it from flight history</text>
+<rect x="20" y="256" width="210" height="84" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="125.0" y="284.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Last 0.3 s of flight</text>
+<text x="125.0" y="305.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">states and actions</text>
+<text x="125.0" y="324.0" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">no true physics</text>
+<rect x="290" y="256" width="170" height="84" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="375.0" y="293.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">1-D CNN</text>
+<text x="375.0" y="314.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">trained by regression</text>
+<rect x="520" y="256" width="150" height="84" rx="8" fill="#e8f5f1" stroke="#0f8a6d" stroke-width="1.5"/>
+<text x="595.0" y="293.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Estimate of z</text>
+<text x="595.0" y="314.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">8 numbers</text>
+<rect x="760" y="256" width="220" height="84" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="870.0" y="293.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Same policy</text>
+<text x="870.0" y="314.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">weights frozen</text>
+<path d="M230 298L287 298" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M460 298L517 298" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M670 298L757 298" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M595 136L595 253" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="607" y="192" font-size="14" fill="#57606a" font-weight="400" text-anchor="start">training target</text>
+<path d="M870 136L870 253" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="882" y="192" font-size="14" fill="#57606a" font-weight="400" text-anchor="start">copied</text>
+<text x="500" y="386" font-size="14" fill="#57606a" font-weight="400" text-anchor="middle">The student collects its own flights while it learns, so it is trained on the mistakes it actually makes.</text>
+</svg>

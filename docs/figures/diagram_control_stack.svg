@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-label="Classical cascaded controller compared with the learned policy" font-family="Inter, Helvetica Neue, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs><rect width="1000" height="300" fill="#fff"/>
+<text x="20" y="32" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="start">Classical: hand-designed stages, one fixed model of the drone</text>
+<text x="20" y="176" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="start">Learned: one network, trained on thousands of different drones</text>
+<rect x="20" y="50" width="150" height="72" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="95.0" y="91.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Target path</text>
+<rect x="215" y="50" width="175" height="72" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="302.5" y="81.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Position PD</text>
+<text x="302.5" y="102.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">tuned gains</text>
+<rect x="435" y="50" width="175" height="72" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="522.5" y="81.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Attitude PD</text>
+<text x="522.5" y="102.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">tuned gains</text>
+<rect x="655" y="50" width="150" height="72" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="730.0" y="81.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Motor mixer</text>
+<text x="730.0" y="102.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">nominal model</text>
+<rect x="850" y="50" width="130" height="72" rx="8" fill="#f3f4f6" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="915.0" y="91.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Drone</text>
+<path d="M170 86L212 86" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M390 86L432 86" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M610 86L652 86" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M805 86L847 86" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="20" y="194" width="150" height="72" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="95.0" y="225.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Target path</text>
+<text x="95.0" y="246.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">+ flight history</text>
+<rect x="215" y="194" width="395" height="72" rx="8" fill="#eaf1fd" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="412.5" y="225.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Neural policy</text>
+<text x="412.5" y="246.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">adapts to mass, motors, delay and wind on its own</text>
+<rect x="655" y="194" width="150" height="72" rx="8" fill="#ffffff" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="730.0" y="225.5" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Rate loop</text>
+<text x="730.0" y="246.5" font-size="13.5" fill="#57606a" font-weight="400" text-anchor="middle">+ motor mixer</text>
+<rect x="850" y="194" width="130" height="72" rx="8" fill="#f3f4f6" stroke="#aeb6c1" stroke-width="1.5"/>
+<text x="915.0" y="235.0" font-size="16" fill="#1b1f24" font-weight="600" text-anchor="middle">Drone</text>
+<path d="M170 230L212 230" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M610 230L652 230" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M805 230L847 230" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+</svg>

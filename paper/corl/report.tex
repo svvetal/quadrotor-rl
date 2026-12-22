@@ -1,33 +1,16 @@
 \documentclass{article}
-
-% CoRL style. Put the official corl_2025.sty (and its .bst) next to this file.
-% If it is missing, a close stand-in (CoRL page geometry, Times, natbib numbers) is used so the file still builds.
-\IfFileExists{corl_2025.sty}{%
-  \usepackage[preprint]{corl_2025}%
-}{\IfFileExists{corl_2024.sty}{%
-  \usepackage[final]{corl_2024}%
-}{%
-  \usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
-  \usepackage{times}
-  \usepackage[numbers,sort&compress]{natbib}
-  \bibliographystyle{plainnat}
-  \newcommand{\keywords}[1]{\par\vspace{0.5em}\noindent\textbf{Keywords:} #1\par}
-  \newcommand{\acknowledgments}[1]{\section*{Acknowledgments}#1}
-}}
+\usepackage[preprint]{corl_2025}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,multirow,xcolor,microtype,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
 
 \makeatletter\providecommand{\@notice}{}\makeatother
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{multirow}
-\usepackage{xcolor}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\newcommand{\lone}{$\mathcal{L}_1$}
+\newcommand{\best}[1]{\textbf{#1}}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
 
-\newcommand{\srt}{\textsc{srt}}
-\newcommand{\ctbr}{\textsc{ctbr}}
-
-\title{Learning to Fly Under Uncertainty:\\Adaptive End-to-End Quadrotor Control with PPO and SAC}
+\title{Learning to Fly Under Uncertainty:\\Adaptive Reinforcement Learning for Quadrotors}
 
 \author{
   Shubham Vetal\\
@@ -39,327 +22,379 @@
 \maketitle
 
 \begin{abstract}
-We train end-to-end neural controllers for a 27\,g Crazyflie-scale quadrotor, starting from the simulator and
-the hand-tuned controllers of a graduate aerial-robotics course, and ask a practical question: \emph{when does
-learning beat classical control?} Policies trained with PPO and SAC output either the four rotor thrusts or a
-collective thrust with body rates at 100\,Hz. We compare four classical controllers (cascaded PD, PD + integral,
-$\mathcal{L}_1$ adaptive and a Neural-Fly-style meta-learned controller) with twelve learned controllers trained
-on nominal physics, with domain randomisation (DR), with an $\mathcal{L}_1$ disturbance estimate as an input
-(DATT-style), and with Rapid Motor Adaptation (RMA), whose history-only student regresses a privileged latent
-from 0.3\,s of state--action history. On a fixed suite of 5 tasks $\times$ 8 conditions, the best adaptive
-policies halve the crash rate of classical control under randomised physics (10--15\% vs.\ 20--33\%) and reduce
-median tracking error from 0.29--0.41\,m to 0.12\,m; the RMA students match their privileged teachers. On a
-7-gate race track, a PPO policy laps in 3.88\,s against 5.93\,s for the fastest time-optimised spline + PD
-baseline that still finishes. We also report what did not work: nominal-only policies are \emph{less} robust
-than PD, and every controller fails on an aggressive figure-8, a heavy-payload take-off and delays beyond the
-training range.
+Classical quadrotor controllers are designed around one model of the vehicle and degrade when mass, motors, delay
+or wind differ from it. We study when a policy trained with reinforcement learning (RL) handles this uncertainty
+better. In a batched simulator of a 27\,g quadrotor, we train PPO and SAC policies with domain
+randomisation and two forms of adaptation: an \lone{} disturbance estimate given to the policy as an input, and Rapid Motor
+Adaptation (RMA), which infers a latent description of the physics from 0.3\,s of flight history. We compare twelve
+learned and four classical controllers on 1,500 flights each, with physics, wind and random paths drawn from new seeds.
+The history-only RMA policy crashes in 9.5\% of flights (95\% interval 8.1--11.1), against 24.3\% (22.2--26.6) for the
+best classical controller. The most accurate low-crash policy, PPO with the \lone{} input, reaches a median error of 10.1\,cm,
+against 12.1--12.7\,cm for classical adaptive control and 25.4\,cm for cascaded PD. A separate policy laps a
+seven-gate course in 3.88\,s, 35\% faster than the fastest spline tracker that finishes. We also report where learning does not
+help: payloads near the thrust limit, policies trained on fixed physics, and racing under randomised physics, where the
+racer finishes only 51\% of races.
 \end{abstract}
 
-\keywords{Quadrotor control, reinforcement learning, domain randomisation, rapid motor adaptation, drone racing}
+\keywords{Quadrotor control, reinforcement learning, domain randomisation, online adaptation, drone racing}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_swarm.jpg}
+  \caption{100 simulated quadrotors track the same figure-8, each with its own random mass, inertia, motors, delay and
+  wind. Left: cascaded PD spreads around the path and has lost 10. Right: one learned policy, given only 0.3\,s of flight
+  history, has lost none. These are the first 100 of 500 test flights, not a selection. Drones are drawn enlarged.}
+  \label{fig:swarm}
+\end{figure}
 
 %=====================================================================
 \section{Introduction}
 %=====================================================================
-Classical quadrotor control, built from cascaded position and attitude loops~\cite{mellinger2011minimum,lee2010geometric}
-and adaptive augmentations such as $\mathcal{L}_1$~\cite{hovakimyan2010l1}, is accurate when the model is right,
-but its gains are tuned for one vehicle. Learning-based controllers can absorb unmodelled
-dynamics~\cite{hwangbo2017control,molchanov2019sim} and reach super-human racing
-performance~\cite{kaufmann2023swift,song2023reaching}, yet they are brittle outside their training distribution.
-Recent work closes this gap with \emph{adaptation}: RMA~\cite{kumar2021rma} for legged robots, and
-DATT~\cite{huang2023datt} and Neural-Fly~\cite{oconnell2022neuralfly} for quadrotors.
+Cascaded position and attitude control~\cite{mellinger2011minimum,lee2010geometric} is accurate when its model of the
+vehicle is right. A payload, a worn motor or a slower radio link makes that model wrong, and a fixed controller has no
+way to find out. Adaptive methods such as \lone{} control~\cite{hovakimyan2010l1} and Neural-Fly~\cite{oconnell2022neuralfly}
+estimate a disturbance force online and cancel it, while the attitude loop underneath keeps its nominal model.
 
-This project reproduces those ideas at course scale, on the same simulator used for the course's classical
-assignments, so that every learned controller is compared with a controller the author had already written
-and tuned by hand. The questions are deliberately practical: Which action space should a policy use? Does
-PPO or SAC matter more? Is domain randomisation enough, or is an explicit adaptation signal needed? And where
-does every controller, learned or classical, still fail?
+RL offers another route: train one policy over many different vehicles in simulation~\cite{tobin2017domain,peng2018sim}, and
+let it identify the current one from its own flight history~\cite{kumar2021rma}. Learned policies have flown
+quadrotors from low-level commands~\cite{hwangbo2017control,molchanov2019sim} and beaten human champions at
+racing~\cite{kaufmann2023swift}. They are also known to be brittle outside their training distribution, so a fair
+comparison has to include the conditions in which they fail.
 
-\textbf{Contributions.}
-(1)~A batched port of the course simulator (agrees with the original to $10^{-9}$) with randomised mass, inertia,
-motor gain, motor lag, actuation delay, sensor noise and wind.
-(2)~A fixed evaluation suite of 5 tasks $\times$ 8 conditions, shared by all 16 controllers.
-(3)~A controlled comparison of two action spaces, PPO vs.\ SAC, and three robustness mechanisms (DR, $\mathcal{L}_1$
-input, RMA), including the negative results.
-(4)~End-to-end gate racing with a progress reward against a time-optimised spline baseline.
-Figure~\ref{fig:pipeline} summarises the pipeline. All code, trained models and videos are public.\footnote{\url{https://github.com/svvetal/quadrotor-rl}}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/pipeline.pdf}
-  \caption{Pipeline. The course simulator is ported to a batched simulator (256 drones in parallel) with
-  randomised physics. Policies observe the tracking state, optionally with an $\mathcal{L}_1$ disturbance
-  estimate $\hat d$ or privileged parameters $e$, and output rotor thrusts (\srt) or thrust and body rates
-  (\ctbr). RMA phase 2 replaces $e$ by a latent $\hat z$ regressed from history. Every controller is scored on
-  the same evaluation suite.}
-  \label{fig:pipeline}
-\end{figure}
+This paper asks three practical questions. Does online adaptation make a learned controller safer than classical control when
+the physics is unknown? Which form of adaptation helps, and does that depend on what the policy commands? Where does every
+controller still fail? Our contributions are:
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item a batched quadrotor simulator that matches a reference implementation to $10^{-9}$ and randomises mass,
+  inertia, motor strength, motor lag, delay, noise and wind;
+  \item a controlled comparison of sixteen controllers on 1,500 shared flights each, with confidence intervals, covering two
+  algorithms, two action spaces and three ways of handling uncertainty;
+  \item an analysis of online adaptation when a payload is attached in mid-air, and of failure under growing payload and delay;
+  \item an end-to-end racing policy, with an account of its lack of robustness.
+\end{itemize}
+Code, trained policies and videos are at \url{https://github.com/svvetal/quadrotor-rl}.
 
 %=====================================================================
 \section{Related Work}
 %=====================================================================
-\textbf{Learned low-level quadrotor control.} \citet{hwangbo2017control} first showed that a neural network
-policy can stabilise a quadrotor from rotor commands; \citet{molchanov2019sim} transferred a single policy to
-several quadrotors through randomisation. \citet{kaufmann2022benchmark} compared action spaces for agile flight
-and found collective thrust and body rates to be the best trade-off between agility and robustness to model
-error, which our results confirm at Crazyflie scale.
+\textbf{Learned quadrotor control.} \citet{hwangbo2017control} trained a network that maps state to rotor commands, and
+\citet{molchanov2019sim} transferred one randomised policy to several real quadrotors. \citet{kaufmann2022benchmark} compared
+action spaces for agile flight and found that collective thrust and body rates transfer better than rotor thrusts. We
+revisit that comparison together with online adaptation.
 
-\textbf{Robustness and adaptation.} Domain randomisation~\cite{tobin2017domain,peng2018sim} trains a single
-policy over a distribution of dynamics. RMA~\cite{kumar2021rma} instead trains a teacher with privileged
-physical parameters and then distils its latent into a student that sees only recent history.
-DATT~\cite{huang2023datt} feeds an $\mathcal{L}_1$ disturbance estimate to a tracking policy, and
-Neural-Fly~\cite{oconnell2022neuralfly} meta-learns a basis for wind forces that is adapted online. We implement
-all three ideas in one simulator and compare them with the matching classical controllers.
+\textbf{Adaptation.} RMA~\cite{kumar2021rma} trains a policy with privileged knowledge of the physics and then a student that recovers this
+knowledge from history; it was introduced for legged robots. DATT~\cite{huang2023datt} gives a quadrotor policy an \lone{}
+disturbance estimate. Neural-Fly~\cite{oconnell2022neuralfly} learns a basis for wind forces offline and adapts its coefficients
+online. We implement a version of each idea in one simulator and test them on the same flights.
 
-\textbf{Drone racing.} Swift~\cite{kaufmann2023swift} beat human champions with a PPO policy trained on a
-progress reward, and \citet{song2023reaching} argue that RL's advantage over optimal control comes from
-optimising the task objective directly. Our racing stage is a small-scale version of this comparison against a
-time-optimised spline tracked by cascaded PD.
+\textbf{Drone racing.} \citet{kaufmann2023swift} and \citet{song2023reaching} train racing policies with a reward for progress
+through gates. The latter attribute RL's advantage over optimal control to optimising the task objective directly rather
+than tracking a planned trajectory. Our racing experiment is a small-scale version of that comparison.
 
 %=====================================================================
 \section{Method}
 %=====================================================================
-\textbf{Dynamics.} The vehicle is a rigid body with quaternion attitude, mass $m=0.027$\,kg, maximum rotor
-thrust $u_{\max}=0.012g$ and Euler integration at $\Delta t=0.01$\,s; the policy acts at 100\,Hz. Motors are
-modelled as first-order lags with optional pure delay. The batched port evaluates 256 drones with numpy and
-matches the original single-drone simulator to $10^{-9}$.
+\subsection{Simulator and uncertainty}
+The vehicle is a rigid body of mass 27\,g with a maximum thrust of 1.78 times its weight, simulated and controlled at
+100\,Hz. In each randomised flight we draw the parameters in Table~\ref{tab:dr}. Motors follow a first-order lag after a pure
+command delay. Wind acts as a disturbance acceleration with constant, sinusoidal and Ornstein--Uhlenbeck gust components, plus linear drag.
 
-\textbf{Action spaces.} \srt: four normalised rotor thrusts. \ctbr: collective thrust and three body rates,
-tracked by a proportional rate loop inside the environment.
+\begin{table}[h]
+\centering\small
+\caption{Randomised quantities, drawn independently for every flight in training and in the main test.}
+\label{tab:dr}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Range & Quantity & Range\\
+\midrule
+Mass & $0.85$--$1.25\times$ nominal & Motor time constant & 0--30\,ms\\
+Inertia (each axis) & $0.8$--$1.25\times$ & Command delay & 0, 10 or 20\,ms\\
+Arm length & $0.95$--$1.05\times$ & Process noise & $0.5$--$1.5\times$\\
+Thrust-to-torque ratio & $0.8$--$1.2\times$ & Constant wind & up to 1\,m/s$^2$\\
+Strength of each motor & $0.85$--$1.0\times$ & Sinusoidal wind (each axis) & up to 1\,m/s$^2$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Observations.} The 34-D base observation contains position and velocity error, attitude (rotation
-matrix), body rates, reference velocity and acceleration feed-forward, and the previous action. Variants add
-the 3-D $\mathcal{L}_1$ disturbance estimate (\emph{L1 in}) or 14 privileged parameters (RMA teacher).
-
-\textbf{Reward.} For tracking,
+\subsection{Policy, reward and training}
+The policy is a network with two hidden layers of 256 units. Its 34-dimensional observation holds the position and
+velocity errors, the rotation matrix, the body rates, the offsets to the reference 0.1, 0.2 and 0.4\,s ahead, the reference
+acceleration and the previous action. We test two action spaces: \emph{rotors}, four normalised rotor thrusts, and \emph{rates}, collective
+thrust and three body rates tracked by a proportional rate loop with the nominal model. The tracking reward is
 \begin{equation}
-  r_t = 1 - 2\|e_p\| - 0.2\|e_v\| - 0.05\|\omega\| - 0.5\,(1-R_{33}) - 0.1\|a_t - a_{t-1}\|,
+  r_t = 1 - 2\lVert e_p\rVert - 0.2\lVert e_v\rVert - 0.05\lVert\omega\rVert - 0.5\,(1-R_{33}) - 0.1\lVert a_t-a_{t-1}\rVert^2 ,
 \end{equation}
-with a $-20$ crash penalty (position error above 2\,m, inverted attitude, or $\|\omega\|>35$\,rad/s).
-References are sampled from hover, helices, figure-8s and random smooth sums of sinusoids (peak acceleration
-6\,m/s$^2$); 30\% of episodes start at rest. For racing, $r_t = (d_{t-1} - d_t) - 0.002\|\omega\| + 5\cdot
-\mathbb{1}[\text{gate passed}]$, where $d_t$ is the distance to the next gate, with a $-5$ crash penalty for
-missing a gate or leaving the track.
+with a penalty of 20 for a crash. A crash is a position error above 2\,m, an inverted attitude, or a body rate above 35\,rad/s;
+the same definition is used in every test. Training paths are hover points, helices, figure-8s and random sums of sinusoids.
 
-\textbf{Domain randomisation.} Mass $\times[0.85,1.25]$, inertia $\times[0.8,1.25]$, motor gain $[0.85,1]$,
-motor time constant 0--30\,ms, delay 0--2 steps, sensor noise $\times[0.5,1.5]$, and random wind up to about
-1\,m/s with Ornstein--Uhlenbeck gusts and linear drag.
+We train PPO~\cite{schulman2017ppo} for 40--60 million steps on 256 parallel vehicles and SAC~\cite{haarnoja2018sac} for 2--3 million
+steps, using Stable-Baselines3~\cite{raffin2021sb3}. All training ran on one laptop. Each run keeps the checkpoint with the
+best validation score, defined as RMSE plus crash rate averaged over a few fixed scenarios.
 
-\textbf{Adaptation.} \emph{L1 in}: the disturbance estimate of an $\mathcal{L}_1$ adaptive observer is appended to
-the observation, as in DATT~\cite{huang2023datt}. \emph{RMA}~\cite{kumar2021rma}: in phase 1, PPO is trained
-with the 14 privileged parameters encoded into an 8-D latent $z$. Separate actor and critic encoders were
-essential: with a shared encoder the policy never left the all-crash regime in 15\,M steps. In phase 2 a 1-D
-CNN maps 30 steps (0.3\,s) of state--action history to $\hat z$; it is trained by regression on on-policy
-rollouts of the student itself (DAgger-style~\cite{ross2011dagger}) with the policy frozen.
+\subsection{Three ways to handle unknown physics}
+\textbf{Domain randomisation (DR)} trains the policy on the distribution in Table~\ref{tab:dr} with no further information.
 
-\textbf{Classical baselines.} Cascaded PD (the course controller), PD with integral action, $\mathcal{L}_1$
-adaptive augmentation of PD, and a Neural-Fly-style controller with a learned wind basis adapted online.
+\textbf{\lone{} input} appends the 3-D disturbance estimate of an \lone{} observer to the observation, following DATT~\cite{huang2023datt}.
 
-\textbf{Training.} We use Stable-Baselines3~\cite{raffin2021sb3}. PPO~\cite{schulman2017ppo}: 256 parallel
-drones, 64-step rollouts, minibatch 4096, 10 epochs, learning rate $5\cdot 10^{-4}$ decayed to 10\%,
-$[256,256]$ tanh MLPs, 40--60\,M steps (2.5--4\,h on 2 CPU threads). SAC~\cite{haarnoja2018sac}: 16 environments,
-2--3\,M steps on a laptop RTX 3050 GPU. All 16 training jobs ran on one laptop under a job queue that caps
-memory and CPU use. The checkpoint with the best score on a held-out validation set is kept, because many PPO
-runs oscillate late in training (Fig.~\ref{fig:training}).
+\textbf{RMA} works in two phases (Figure~\ref{fig:method}). A teacher policy $\pi(o,z)$ is trained with PPO, where $z=\mu(e)\in\mathbb{R}^8$ encodes 14
+privileged quantities $e$: mass, inertia, motor strengths, torque ratio, lag, delay and the current disturbance. The policy is then
+frozen, and a 1-D convolutional network $\phi$ learns to predict $z$ from the last 30 steps (0.3\,s) of velocity, attitude, body rate
+and action. Its training data come from flights flown by the student itself, as in DAgger~\cite{ross2011dagger}, so $\phi$ is fitted to
+the states it will meet. Only $\phi$ and $\pi$ are needed in flight.
 
-\textbf{Evaluation suite.} Tasks: hover setpoint, the course helix (taking off from rest), figure-8, fast
-figure-8 and 20 random trajectories. Conditions: nominal, the course's constant and time-varying wind, random
-physics (DR), strong wind, 1.4$\times$ payload, 70\% motor efficiency, and 30\,ms delay + 40\,ms motor lag, which
-lies outside the training range. Metrics are position RMSE and crash rate over 10--20 flights per cell with
-fixed seeds.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},node distance=6mm,
+  b/.style={draw=black!45,rounded corners=2pt,align=center,minimum height=8.5mm,inner xsep=5pt,line width=.5pt},
+  net/.style={b,fill=blue!7,draw=blue!55!black},lat/.style={b,fill=green!50!black!8,draw=green!40!black},phy/.style={b,fill=black!5}]
+  \node[phy,minimum width=30mm] (e) {true physics $e\in\mathbb{R}^{14}$};
+  \node[net,right=of e,minimum width=22mm] (mu) {encoder $\mu$};
+  \node[lat,right=of mu,minimum width=16mm] (z) {latent $z$};
+  \node[net,right=of z,minimum width=22mm] (pi) {policy $\pi(o,z)$};
+  \node[b,right=of pi] (a) {action};
+  \node[b,below=11mm of e,minimum width=30mm] (h) {last 0.3\,s of flight};
+  \node[net,minimum width=22mm] (phi) at (h-|mu) {1-D CNN $\phi$};
+  \node[lat,minimum width=16mm] (zh) at (h-|z) {estimate $\hat z$};
+  \node[net,minimum width=22mm] (pf) at (h-|pi) {policy $\pi(o,\hat z)$};
+  \node[b] (a2) at (h-|a) {action};
+  \foreach \x/\y in {e/mu,mu/z,z/pi,pi/a,h/phi,phi/zh,zh/pf,pf/a2} \draw[->] (\x)--(\y);
+  \draw[->,dashed] (z)--node[right,black!65]{target} (zh);
+  \draw[->,dashed] (pi)--node[right,black!65]{frozen copy} (pf);
+  \node[above=1.2mm of e.north west,anchor=south west,black!75] {\textbf{Phase 1:} teacher, simulation only};
+  \node[above=1.2mm of h.north west,anchor=south west,black!75] {\textbf{Phase 2:} deployable student};
+\end{tikzpicture}
+\caption{Rapid Motor Adaptation as used here. The teacher is trained with PPO on the true physics; the student regresses
+the teacher's latent from flight history. The observation $o$ enters both policies.}
+\label{fig:method}
+\end{figure}
+
+\subsection{Classical baselines}
+All four share the same geometric attitude loop and the nominal model: cascaded PD with acceleration feed-forward; PD with integral
+action; PD with \lone{} adaptive augmentation of the position loop; and a Neural-Fly-style controller with a learned residual-force basis whose
+coefficients are adapted by recursive least squares. The last is a simplification of the published method: it has no adversarial loss and uses a
+different adaptation law. The gains were tuned by hand for the nominal vehicle.
+
+\subsection{Evaluation protocol}
+Each controller flies 1,500 flights of 9.4\,s: 500 on a helix with take-off from rest, 500 on a figure-8 and 500 on random paths.
+Physics are drawn from Table~\ref{tab:dr}. Physics, wind and random paths use new seeds, separate from training and checkpoint selection, and
+flight $i$ is identical for every controller. We report the crash rate with a 95\% Wilson interval and the position RMSE of
+completed flights. Because completed flights differ between controllers, we also compare accuracy on flights that both controllers of a pair complete. An
+earlier, smaller suite with 10--20 flights per case is in Appendix~\ref{app:suite}.
 
 %=====================================================================
 \section{Results}
 %=====================================================================
-
+\subsection{Adaptation more than halves the crash rate}
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/training_curves.pdf}
-  \caption{Validation score during training (lower is better; log scale). (a)~With nominal physics, SAC
-  converges in 2--3\,M steps; PPO \ctbr{} reaches the lowest score but oscillates. (b)~With DR, the
-  $\mathcal{L}_1$ input gives the fastest and most stable learning in \ctbr. (c)~In \srt, PPO with DR alone
-  never leaves a plateau, while the $\mathcal{L}_1$-input and RMA runs break out only after 15--20\,M steps.}
-  \label{fig:training}
+  \includegraphics[width=\linewidth]{figures/fig_main.pdf}
+  \caption{All sixteen controllers under randomised physics, 1,500 flights each. \emph{Rates} and \emph{rotors} are the two
+  action spaces. (a)~Crash rate with 95\% interval. (b)~Median and quartiles of position RMSE over completed flights.
+  $^\dagger$Open circles: the teacher reads the true physics and cannot be deployed.}
+  \label{fig:main}
 \end{figure}
-
-\textbf{Stage 1: nominal conditions.} With the exact nominal model the classical controllers are hard to beat:
-cascaded PD reaches 0.08\,m RMSE on the figure-8 and 6\,mm on hover. PPO with \ctbr{} matches or beats it on
-dynamic tasks (figure-8 0.075\,m, random trajectories 0.098\,m) but is worse at hover (16\,mm). PPO on rotor
-thrusts crashed on every helix take-off; SAC on rotor thrusts never crashed but was less precise (0.109\,m).
-\emph{The action space mattered more than the algorithm}: thrust + body rates gives the policy a
-better-conditioned, lower-bandwidth problem, in line with~\citet{kaufmann2022benchmark}.
 
 \begin{table}[t]
 \centering\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llccc@{}}
+\caption{Results by task under randomised physics (500 flights per task). Error is the median RMSE of completed flights over all tasks. Best
+deployable value in bold.}
+\label{tab:tasks}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
-& Controller & Nominal & Stress (6 cond.) & Random physics \\
+& & \multicolumn{4}{c}{Crash rate (\%)} & Error\\
+\cmidrule(lr){3-6}
+& Controller & Helix & Figure-8 & Random & All & (cm)\\
 \midrule
-\multirow{4}{*}{Classical}
-& Cascaded PD           & 0\% / 0.099 & 24\% / 0.310 & 20\% / 0.410 \\
-& PD + integral         & 0\% / 0.106 & 25\% / 0.268 & 23\% / 0.330 \\
-& $\mathcal{L}_1$ adaptive & 0\% / 0.098 & 30\% / 0.237 & 30\% / 0.286 \\
-& Neural-Fly-style      & 0\% / 0.098 & 32\% / 0.272 & 33\% / 0.344 \\
+\multirow{4}{*}{Classical} & Cascaded PD & 48.0 & 12.4 & 12.6 & 24.3 & 25.4\\
+ & PD + integral & 51.2 & 14.2 & 14.2 & 26.5 & 20.2\\
+ & \lone{} adaptive & 51.6 & 11.6 & 13.6 & 25.6 & 12.7\\
+ & Neural-Fly-style & 51.4 & 11.2 & 12.2 & 24.9 & 12.1\\
 \midrule
-\multirow{2}{*}{Nominal}
-& PPO \ctbr             & 0\% / 0.098 & 52\% / 0.429 & 45\% / 0.397 \\
-& SAC \srt              & 0\% / 0.169 & 37\% / 0.271 & 42\% / 0.256 \\
+\multirow{2}{*}{Fixed physics} & PPO, rates & 76.2 & 32.0 & 23.4 & 43.9 & 13.9\\
+ & SAC, rotors & 66.0 & 13.6 & 19.4 & 33.0 & 19.6\\
 \midrule
-\multirow{3}{*}{DR}
-& PPO \srt              & 37\% / 0.114 & 45\% / 0.177 & 43\% / 0.147 \\
-& PPO \ctbr             & 0\% / \textbf{0.085} & 25\% / 0.155 & 25\% / 0.153 \\
-& SAC \srt              & 20\% / 0.196 & 28\% / 0.238 & 32\% / 0.230 \\
+\multirow{3}{*}{DR} & PPO, rates & 61.2 & \best{0.2} & 12.8 & 24.7 & \best{9.6}\\
+ & PPO, rotors & 100.0 & 1.2 & 27.2 & 42.8 & 11.8\\
+ & SAC, rotors & 64.6 & \best{0.2} & 11.4 & 25.4 & 21.3\\
 \midrule
-\multirow{3}{*}{DR + $\mathcal{L}_1$ in}
-& SAC \srt              & 2\% / 0.190 & 34\% / 0.189 & 40\% / 0.190 \\
-& PPO \srt              & 0\% / 0.113 & 43\% / 0.196 & 42\% / 0.162 \\
-& PPO \ctbr             & 0\% / 0.095 & 24\% / \textbf{0.135} & 15\% / \textbf{0.115} \\
+\multirow{3}{*}{DR + \lone{} input} & PPO, rates & 28.4 & 1.0 & \best{4.2} & 11.2 & 10.1\\
+ & PPO, rotors & 92.6 & 1.6 & 18.6 & 37.6 & 11.4\\
+ & SAC, rotors & 85.8 & 0.6 & 17.0 & 34.5 & 15.9\\
 \midrule
-\multirow{4}{*}{RMA}
-& Teacher \srt$^\dagger$  & 0\% / 0.108 & 27\% / 0.157 & 13\% / 0.122 \\
-& Teacher \ctbr$^\dagger$ & 0\% / 0.124 & 17\% / 0.164 & \textbf{10\%} / 0.148 \\
-& Student \srt            & 0\% / 0.104 & 31\% / 0.161 & \textbf{10\%} / 0.120 \\
-& Student \ctbr           & 0\% / 0.125 & \textbf{16\%} / 0.203 & \textbf{10\%} / 0.147 \\
+\multirow{4}{*}{RMA} & Teacher$^\dagger$, rates & 22.2 & 0.8 & 5.4 & 9.5 & 14.6\\
+ & Teacher$^\dagger$, rotors & 30.0 & 0.4 & 7.8 & 12.7 & 11.4\\
+ & Student, rates & \best{22.6} & 0.6 & 5.2 & \best{9.5} & 14.4\\
+ & Student, rotors & 36.4 & 1.2 & 8.8 & 15.5 & 11.2\\
 \bottomrule
 \end{tabular}
-\caption{Crash rate / median position RMSE (m) over the helix, figure-8 and random-trajectory tasks
-(10/10/20 flights per cell). Stress = random physics, time-varying wind, strong wind, 1.4$\times$ payload,
-70\% motors, and delay + lag. The fast figure-8 is excluded because every controller crashes on it.
-$^\dagger$Uses the true physical parameters; not deployable.}
-\label{tab:main}
 \end{table}
 
+Figure~\ref{fig:main} and Table~\ref{tab:tasks} give the main result. The RMA student with rate commands crashes in 9.5\% of flights and PPO with the \lone{} input in 11.2\%;
+the four classical controllers lie between 24.3\% and 26.5\%. On the 1,500 shared flights, cascaded PD alone crashed 233 times and the RMA student alone 10 times
+(exact McNemar test, $p<10^{-50}$). The student matches its teacher, which reads the true physics, at 9.5\%.
+
+Classical adaptation improves accuracy but not safety. \lone{} adaptive control halves the median error of cascaded PD (12.7 against
+25.4\,cm) with a similar crash rate (25.6\%). Most crashes happen on the helix, where the vehicle must accelerate from rest
+to a moving reference: about half of classical flights fail there, against 22.6\% for the RMA student.
+
+The two adaptive policies make different trade-offs. On flights that both complete, PPO with the \lone{} input is more accurate than \lone{} adaptive control in
+78\% of cases (median 9.8 against 12.7\,cm, $n=1{,}113$). The RMA student is not more accurate than \lone{} adaptive control (13.5 against 12.7\,cm, better in 49\%); its advantage is safety.
+
+\subsection{RMA helps in both action spaces; the \lone{} input helps in one}
+Without randomisation, policies are worse than classical control: PPO crashes in 43.9\% of flights. DR alone brings PPO with rate commands to
+24.7\%, level with cascaded PD but with a much lower error (9.6\,cm). What helps beyond DR depends on the action space. With rate commands, both the
+\lone{} input (11.2\%) and RMA (9.5\%) cut crashes further. With rotor commands, the \lone{} input moves PPO only from 42.8\% to 37.6\% and makes SAC worse (25.4\%
+to 34.5\%), while the RMA student brings PPO down to 15.5\%.
+
+One explanation is that the \lone{} estimate describes only a net force. It cannot reveal weak individual motors, changed inertia or delay, which a policy that commands
+rotors has to compensate itself and which the rate loop partly absorbs. We have not tested this directly.
+
+Figure~\ref{fig:learning} shows the same pattern in training. For PPO, rate commands gave lower crash rates than rotor commands under every randomised scheme. The
+algorithm matters too: with rotor commands and DR, SAC crashes less than PPO (25.4 against 42.8\%) but tracks less accurately (21.3 against 11.8\,cm).
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/robustness.pdf}
-  \caption{Crash rate (left) and median RMSE (right) for all 16 controllers on the stress suite (solid) and
-  under random physics only (hatched). Colours: classical (grey/orange), nominal-only (light blue), DR (blue),
-  DR + $\mathcal{L}_1$ input (red), RMA teacher (green), RMA student (purple).}
-  \label{fig:robustness}
+  \includegraphics[width=\linewidth]{figures/fig_learning.pdf}
+  \caption{Validation score (RMSE in metres plus crash rate, lower is better) with randomised physics. Bold: best checkpoint so far.
+  Thin: every evaluation. The rotor-thrust RMA teacher stays on a plateau for about 17 million steps before it learns. Scores swing widely late in
+  training, so we keep the best checkpoint.}
+  \label{fig:learning}
 \end{figure}
 
-\textbf{Stage 2: domain randomisation.} Policies trained only on nominal physics are \emph{less} robust than
-classical control: PPO \ctbr{} crashes in 45\% of flights under random physics, against 20\% for PD
-(Table~\ref{tab:main}). Training with DR fixes most of this. PPO \ctbr{} + DR keeps figure-8 error at 0.10\,m
-under random physics (PD 0.41\,m, $\mathcal{L}_1$ 0.29\,m) and with a 1.4$\times$ payload (PD 0.51\,m), with no
-figure-8 crashes (Fig.~\ref{fig:heatmap}). Its weakness is the helix take-off from rest under randomisation
-(70\% crashes). DR alone was not enough for rotor-thrust PPO, which stayed on a plateau (validation score
-0.686, Fig.~\ref{fig:training}c).
-
-\textbf{Stage 3: adaptation.} An explicit adaptation signal improves robustness further
-(Table~\ref{tab:main}, Fig.~\ref{fig:robustness}). The $\mathcal{L}_1$ input gives the most consistent
-policy: crash rate under random physics falls from 25\% to 15\% and median error from 0.153 to 0.115\,m, and
-its figure-8 error stays between 0.09 and 0.11\,m in every condition except the out-of-distribution delay
-(Fig.~\ref{fig:heatmap}, Fig.~\ref{fig:traj}). The RMA teachers reach 10--13\% crashes, and the history-only
-students match them: the \srt{} student has 10\% crashes and 0.120\,m error (latent MSE 0.009,
-Fig.~\ref{fig:student}), so the adaptation is recoverable from 0.3\,s of history alone. The \ctbr{} student has
-the lowest stress-suite crash rate of all 16 controllers (16\%). For rotor-thrust PPO, adaptation was the
-difference between failing and working: validation score 0.686 with DR only, 0.216 with the $\mathcal{L}_1$
-input and 0.163 with RMA. Both of those runs sat on an all-crash plateau for 10--17\,M steps before breaking
-out, a practical warning against stopping runs early.
+\subsection{Online adaptation to a payload attached in flight}
+To see adaptation at work, we attach a payload of 25\% of the vehicle's mass during a figure-8 and release it five seconds later (Figure~\ref{fig:payload}). No controller
+is told. Cascaded PD sags to a steady error of 32\,cm. \lone{} adaptive control settles at 6\,cm and the RMA student at 3\,cm. The student's latent completes 90\%
+of its shift within 0.24\,s and returns when the payload is released. It does not reproduce the teacher's latent exactly, yet the policy compensates, which suggests that
+it needs the direction of the change more than its exact value.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/figure8_heatmap.pdf}
-  \caption{Figure-8 tracking RMSE (m) per condition, with crash rates where non-zero. The adaptive learned
-  policies (bottom rows) stay near 0.1\,m in every in-distribution condition, while PD degrades to
-  0.4--0.5\,m under random physics and payload. Every controller fails under 30\,ms delay + 40\,ms lag (OOD).}
-  \label{fig:heatmap}
+  \includegraphics[width=\linewidth]{figures/fig_payload.pdf}
+  \caption{A 25\% payload is attached at 4\,s and released at 9\,s. (a)~Tracking error, mean of 50 flights. (b)~The three
+  latent components that move most: the student's estimate from history (solid) and the teacher's value from the true physics (dashed).}
+  \label{fig:payload}
 \end{figure}
 
+\subsection{Limits under growing payload and delay}
+Figure~\ref{fig:sweeps} varies one parameter at a time. Up to 1.3 times the nominal mass, all four controllers crash in at most 5\% of flights and the adaptive ones hold their
+accuracy, while the error of cascaded PD grows roughly in proportion to the added mass. Beyond 1.4 times every controller deteriorates, and at 1.6 times
+all crash in more than half of flights; cascaded PD is then the least bad. The thrust-to-weight ratio has fallen to 1.1, so this is an actuator limit that adaptation cannot remove.
+
+With a pure delay of 40\,ms, twice the training maximum, cascaded PD crashes in 9\% of flights and \lone{} adaptive control in 13\%. PPO with the \lone{} input
+crashes in none of 200 and the RMA student in 1\%. Delay combined with a 40\,ms motor lag is harder and defeats most policies (Appendix~\ref{app:suite}).
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/figure8_traj.pdf}
-  \caption{Top view of one figure-8 flight (8\,s, seed 0). (a)~With a 1.4$\times$ payload, cascaded PD sags
-  outward and $\mathcal{L}_1$ overshoots the lobes, while the PPO \ctbr{} policy with $\mathcal{L}_1$ input
-  stays on the reference. (b)~Random physics.}
-  \label{fig:traj}
+  \includegraphics[width=\linewidth]{figures/fig_sweeps.pdf}
+  \caption{Sweeps of a single parameter, 200 random paths per point. Shaded: training range. (a,\,b)~Payload. The error curve
+  stops where more than half of flights crash. (c)~Command delay.}
+  \label{fig:sweeps}
 \end{figure}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.92\linewidth]{figures/rma_student.pdf}
-  \caption{RMA phase 2. Latent regression error (solid) and validation score of the student policy (dashed)
-  for both action spaces. Both students stay within 0.01 of their teacher's validation score.}
-  \label{fig:student}
-\end{figure}
+\subsection{Gate racing}
+The racing policy sees the next two gates and has no reference path. Its reward is the progress towards the next gate, a bonus of 5 per gate, a small body-rate penalty and a
+penalty of 5 for a crash or a missed gate. The baseline tracks a cubic spline through the gate centres with cascaded PD, sped up until it can only just finish. With nominal
+physics both finish all 1,000 two-lap races. The policy laps in 3.88\,s against 5.93\,s, over a path of similar length (about 20\,m) and at a higher mean speed (5.2 against
+3.4\,m/s; Figure~\ref{fig:race}). With rotor commands the policy laps in 4.65\,s.
 
-\textbf{Stage 4: limits.} Three failure modes remain for every controller, learned or not: the fast figure-8,
-which exceeds the actuator limits along parts of the path; the helix take-off with a 1.4$\times$ payload or 70\%
-motors, close to thrust saturation; and 30\,ms delay + 40\,ms lag, outside the training range. Under that delay
-the rotor-thrust RMA student crashes in 95--100\% of flights, while the \ctbr{} RMA student degrades most
-gracefully (no figure-8 crashes; 25\% crashes on random trajectories vs.\ 35\% for PD). Classical $\mathcal{L}_1$
-and Neural-Fly remain best at holding a hover setpoint in wind (20\,mm vs.\ 44\,mm for the best policy).
+The racer is not robust. It was trained on nominal physics only, and when mass, motor strength and delay vary it finishes 51\% of races (18\% with rotor commands). The fast spline
+does no better at 49\%, but a slower one, at 6.99\,s per lap, finishes every race.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/race.pdf}
-  \caption{Gate racing. (a)~Lap time of finished laps during training; the \ctbr{} racer beats the spline
-  baseline after 8\,M steps and settles near 3.9\,s. (b)~Finish rate over 50 two-lap races on nominal and
-  randomised physics, labelled with the mean lap time.}
+  \includegraphics[width=\linewidth]{figures/fig_race.pdf}
+  \caption{Gate racing. (a,\,b)~Second lap seen from above, coloured by speed, with gates in yellow. (c)~Share of 1,000 races finished when
+  mass varies by $\pm10$\%, motor strength by up to 10\% and delay by up to 10\,ms.}
   \label{fig:race}
 \end{figure}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/meshcat_race.png}
-  \caption{MeshCat replay of one race (left to right: $t=1.2$, 2.6 and 4.0\,s). Blue: PPO \ctbr{} racer;
-  red: spline + cascaded PD; orange: gates. The policy cuts inside the spline and is well ahead by
-  $t=4$\,s.}
-  \label{fig:meshcat}
-\end{figure}
+%=====================================================================
+\section{Limitations and Future Work}
+%=====================================================================
+\textbf{Racing robustness} is the clearest weakness. The racer has neither randomised training nor an adaptation signal, the two ingredients that made the tracking policies
+safe. The natural next step is to train it on randomised physics and give it the RMA student's history encoder, then measure how much lap time that robustness costs.
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Racer (50 two-lap races) & Nominal & Random physics \\
-\midrule
-Spline + PD, 0.85\,s/gate (fastest that finishes) & 100\% / 5.93\,s & 46\% / 5.93\,s \\
-Spline + PD, 1.0\,s/gate                          & 100\% / 6.99\,s & 100\% / 6.99\,s \\
-PPO \ctbr                                         & 100\% / \textbf{3.88\,s} & 54\% / 3.98\,s \\
-PPO \srt                                          & 100\% / 4.65\,s & 18\% / 4.82\,s \\
-\bottomrule
-\end{tabular}
-\caption{Gate racing: finish rate / mean lap time. Racers were trained on nominal physics only.}
-\label{tab:race}
-\end{table}
+\textbf{Simulation only.} No policy has flown on hardware. The rotor model has no aerodynamic interaction or ground effect, the state is assumed to be known, and the wind is a synthetic
+process. A Crazyflie flight test is needed before any claim about real vehicles.
 
-\textbf{Stage 5: gate racing.} With a progress reward and gate bonuses, PPO learns to fly a 7-gate course
-(14 gate passes over two laps) end to end. The \ctbr{} racer laps in 3.88\,s, 35\% faster than the fastest
-spline + cascaded PD reference that still completes the course (Table~\ref{tab:race}, Fig.~\ref{fig:race},
-Fig.~\ref{fig:meshcat}). Training was non-monotonic: full laps appeared at 6--8\,M steps, collapsed between 10
-and 24\,M steps, and recovered to about 4.0\,s by 32\,M steps. The racers were trained without randomisation and
-are as brittle as the baseline under random physics (54\% vs.\ 46\% finish rate), so DR for racing is the
-obvious next step.
+\textbf{One training seed.} Our intervals cover variation between test flights, not between training runs. Repeating each configuration over several seeds would
+show how stable the ranking is, above all for the differences between action spaces.
+
+\textbf{Baselines.} The classical gains were tuned by hand on the nominal vehicle. Tuning them for the randomised distribution could narrow the gap, and a model
+predictive controller would be a stronger comparison near the thrust limit.
 
 %=====================================================================
-\section{Discussion}
+\section{Conclusion}
 %=====================================================================
-\textbf{What learning bought.} Under the conditions it was trained for, an adaptive learned controller is
-2.5--3.6$\times$ more accurate than classical control on dynamic trajectories under randomised physics, crashes
-half as often, and flies the race course 35\% faster.
-\textbf{What it did not.} Out-of-distribution delay breaks even the best adaptive policy, and nominal-only
-training makes policies less robust than a hand-tuned PD loop.
-\textbf{Engineering lessons.} (i)~The action space (thrust + body rates) mattered more than PPO vs.\ SAC.
-(ii)~RMA needed separate actor and critic encoders. (iii)~Long all-crash plateaus of 10--17\,M steps are normal
-for the harder settings, so runs should not be stopped early. (iv)~A fixed evaluation suite with fixed seeds was
-essential to compare 16 controllers fairly, and best-checkpoint selection on held-out validation was needed
-because PPO scores oscillate late in training.
+For a small quadrotor with unknown physics, a policy that infers the vehicle from 0.3\,s of its own flight crashes less than half as often as four classical controllers, including two
+adaptive ones. Giving a policy a classical disturbance estimate yields the best balance of accuracy and safety, but only when it commands body rates. Learning does not
+move the thrust limit, and a policy trained on one vehicle remains brittle, as our racer shows.
 
-%=====================================================================
-\section{Limitations}
-%=====================================================================
-All results are in simulation; no policy has been flown on Crazyflie hardware, so the sim-to-real gap is
-untested. Each configuration was trained with a single seed, so differences of a few percentage points in crash
-rate are within run-to-run noise. The rotor model is simplified (first-order lag, no blade-element or ground
-effects), the wind model is a stochastic process rather than measured flow, and the racers were trained without
-domain randomisation. Finally, the classical baselines use the course's gains; more aggressive tuning would
-narrow the gap on nominal tasks.
-
-\acknowledgments{This project builds on the simulator and classical controllers developed for the CMU aerial
-robotics course. Training ran on a personal laptop.}
+\acknowledgments{This project builds on the simulator and classical controllers of the CMU 16-665 Air Mobility course.}
 
 \bibliography{references}
+
+\clearpage
+\appendix
+\section{Original fixed suite}
+\label{app:suite}
+Before the larger test we used a fixed suite of 5 tasks and 8 conditions with 10--20 flights per case. Table~\ref{tab:suite} reproduces it because it covers
+conditions that the main test does not: 1.4 times the mass, one motor at 70\%, stronger wind, and a 30\,ms delay with a 40\,ms motor lag.
+
+It should be read with two cautions. Checkpoint selection used scenarios from this suite, and RMSE here includes the part of a flight before a crash,
+which inflates the error of controllers that crash slowly. The suite and the main test agree that adaptive policies crash less. They disagree on accuracy: the suite suggests
+that PPO with the \lone{} input has 2.5 times lower error than \lone{} adaptive control under random physics, while on 1,500 fresh flights, counting completed ones, the ratio is 1.3. Every controller crashes on the suite's fast figure-8, which is left out.
+
+\begin{table}[h]
+\centering\small
+\caption{Original suite: crash rate / median RMSE (m) over helix, figure-8 and random paths. The stress column averages six conditions: random physics, time-varying wind,
+strong wind, 1.4 times the mass, one motor at 70\%, and delay with lag.}
+\label{tab:suite}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+& Controller & Nominal & Stress & Random physics\\
+\midrule
+\multirow{4}{*}{Classical} & Cascaded PD & 0\% / 0.099 & 24\% / 0.310 & 20\% / 0.410\\
+ & PD + integral & 0\% / 0.106 & 25\% / 0.268 & 23\% / 0.330\\
+ & \lone{} adaptive & 0\% / 0.098 & 30\% / 0.237 & 30\% / 0.286\\
+ & Neural-Fly-style & 0\% / 0.098 & 32\% / 0.272 & 33\% / 0.344\\
+\midrule
+\multirow{2}{*}{Fixed physics} & PPO, rates & 0\% / 0.098 & 52\% / 0.429 & 45\% / 0.397\\
+ & SAC, rotors & 0\% / 0.169 & 37\% / 0.271 & 42\% / 0.256\\
+\midrule
+\multirow{3}{*}{DR} & PPO, rates & 0\% / 0.085 & 25\% / 0.155 & 25\% / 0.153\\
+ & PPO, rotors & 37\% / 0.114 & 45\% / 0.177 & 43\% / 0.147\\
+ & SAC, rotors & 20\% / 0.196 & 28\% / 0.238 & 32\% / 0.230\\
+\midrule
+\multirow{3}{*}{DR + \lone{} input} & PPO, rates & 0\% / 0.095 & 24\% / 0.135 & 15\% / 0.115\\
+ & PPO, rotors & 0\% / 0.113 & 43\% / 0.196 & 42\% / 0.162\\
+ & SAC, rotors & 2\% / 0.190 & 34\% / 0.189 & 40\% / 0.190\\
+\midrule
+\multirow{4}{*}{RMA} & Teacher$^\dagger$, rates & 0\% / 0.124 & 17\% / 0.164 & 10\% / 0.148\\
+ & Teacher$^\dagger$, rotors & 0\% / 0.108 & 27\% / 0.157 & 13\% / 0.122\\
+ & Student, rates & 0\% / 0.125 & 16\% / 0.203 & 10\% / 0.147\\
+ & Student, rotors & 0\% / 0.104 & 31\% / 0.161 & 10\% / 0.120\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training settings}
+\begin{table}[h]
+\centering\small
+\caption{Hyperparameters. PPO's learning rate decays linearly to 10\% of its initial value.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\multicolumn{2}{c}{PPO} & \multicolumn{2}{c}{RMA student}\\
+\cmidrule(r){1-2}\cmidrule(l){3-4}
+Parallel vehicles & 256 & Environment steps & 7.7 million\\
+Rollout length & 64 steps & Convolutions & 2 of 32 channels, width 5\\
+Minibatch / epochs & 4096 / 10 & Optimiser & Adam, learning rate $10^{-3}$\\
+Learning rate & $5\times10^{-4}$ & Minibatch & 4096\\
+Steps, tracking & 40M (nominal), 60M (DR) & History & 30 steps of 19 values\\
+Steps, racing & 60 million & Final latent MSE & 0.011 (rates), 0.009 (rotors)\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}

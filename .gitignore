@@ -11,6 +11,7 @@ wandb/
 !docs/**/*.png
 *.mp4
 !results/**/*.mp4
+!docs/videos/*.mp4
 course_reference/
 *.pdf
 paper/*.aux
