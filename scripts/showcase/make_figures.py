@@ -179,6 +179,32 @@ def learning():
     save(fig, "learning_curves")
 
 
+def rewards():
+    """The two ideas behind the rewards: staying close pays every step, and discounting makes speed pay."""
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.7), gridspec_kw={"wspace": .22})
+    e = np.linspace(0, 2, 50)
+    ax[0].axhspan(0, 1.3, color="#eef6f3", lw=0)
+    ax[0].axhspan(-3.3, 0, color="#fbf0ee", lw=0)
+    ax[0].plot(e, 1 - 2 * e, color=BLUE)
+    ax[0].plot(.5, 0, "o", color=BLUE, ms=8)
+    ax[0].text(.56, .32, "0.5 m: the step earns nothing", fontsize=10.5)
+    ax[0].plot(2, -3, "X", color="#c62f2f", ms=10)
+    ax[0].text(1.92, -3.02, "2 m: crash, 20 more lost", ha="right", va="center", fontsize=10.5)
+    ax[0].set(xlim=(0, 2.05), ylim=(-3.3, 1.3), xlabel="distance from the path (m)", title="Tracking: reward for one step")
+    t = np.linspace(0, 1.5, 100)
+    ax[1].plot(t, 5 * .99 ** (100 * t), color=BLUE)
+    for lap, c, lab in [(3.8846, BLUE, "PPO racer"), (5.9317, GREY, "spline + PD")]:
+        x = lap / 7
+        y = 5 * .99 ** (100 * x)
+        ax[1].plot([x, x], [0, y], color=c, lw=1.2, ls=(0, (4, 3)))
+        ax[1].plot(x, y, "o", color=c, ms=8)
+        ax[1].text(x + .04, y + .12, f"{lab}: {x:.2f} s, worth {y:.1f}", fontsize=10.5)
+    ax[1].set(xlim=(0, 1.5), ylim=(0, 5.3), xlabel="time until the next gate (s)", title="Racing: value now of the next gate bonus")
+    for a in ax:
+        a.grid(axis="y")
+    save(fig, "rewards")
+
+
 if __name__ == "__main__":
-    for f in (robustness, payload, pickup, race, learning):
+    for f in (robustness, payload, pickup, race, learning, rewards):
         f()

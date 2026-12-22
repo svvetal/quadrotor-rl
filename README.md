@@ -125,7 +125,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/train.py --algo ppo --action ctbr --dr --wind random --obs l1 --steps 60000000 --name my_policy
 ```
 
-The full list of training jobs is in [`jobs/laptop_v7.txt`](jobs/laptop_v7.txt). All training ran on one laptop (16 cores, RTX 3050).
+The full list of training jobs is in [`jobs/training_runs.txt`](jobs/training_runs.txt). All training ran on one laptop (16 cores, RTX 3050).
 
 | Path | What it holds |
 |---|---|

@@ -1,8 +1,8 @@
 """Run a list of training commands on a shared desktop/laptop without freezing it.
 
-    setsid nohup python scripts/run_queue.py jobs/laptop.txt > logs/queue.log 2>&1 &
+    setsid nohup python scripts/run_queue.py jobs/training_runs.txt > logs/queue.log 2>&1 &
 
-``jobs/laptop.txt`` holds one shell command per line (``#`` comments allowed). A line
+``jobs/training_runs.txt`` holds one shell command per line (``#`` comments allowed). A line
 ``after <run_name>: <command>`` waits until ``runs/<run_name>/final_model.zip`` exists. The queue
 
 * runs at most ``--max-jobs`` commands at a time, each at the lowest CPU priority

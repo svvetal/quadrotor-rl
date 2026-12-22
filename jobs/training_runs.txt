@@ -1,0 +1,24 @@
+# All training runs for this project, one command per line (run with scripts/run_queue.py)
+# Stage 1: nominal conditions, rotor thrusts (srt) vs collective thrust + body rates (ctbr)
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action srt  --steps 40000000 --threads 2 --name ppo_srt_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action ctbr --steps 40000000 --threads 2 --name ppo_ctbr_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo sac --action srt  --steps 2000000 --threads 2 --name sac_srt_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo sac --action ctbr --steps 2000000 --threads 2 --name sac_ctbr_s0
+# Stage 2: domain randomisation + random wind, no adaptation (base observation)
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action srt  --dr --wind random --steps 60000000 --threads 2 --name ppo_srt_dr_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action ctbr --dr --wind random --steps 60000000 --threads 2 --name ppo_ctbr_dr_s0
+# Stage 2/3 SAC (GPU): DR + wind, and DATT-style L1 input
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo sac --action srt --dr --wind random --steps 3000000 --threads 2 --name sac_srt_dr_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo sac --action srt --dr --wind random --obs l1 --steps 3000000 --threads 2 --name sac_srt_l1_s0
+# Stage 3a: RMA phase 1 teachers (privileged params -> latent z)
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action srt  --dr --wind random --obs priv --rma --steps 60000000 --threads 2 --name ppo_srt_rma_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action ctbr --dr --wind random --obs priv --rma --steps 60000000 --threads 2 --name ppo_ctbr_rma_s0
+# Stage 3b: DATT-style policies (L1 disturbance estimate as input)
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action srt  --dr --wind random --obs l1 --steps 60000000 --threads 2 --name ppo_srt_l1_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train.py --algo ppo --action ctbr --dr --wind random --obs l1 --steps 60000000 --threads 2 --name ppo_ctbr_l1_s0
+# Stage 3c: RMA phase 2 adaptation modules (start when the teacher finishes)
+after ppo_srt_rma_s0: env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train_adaptation.py --teacher runs/ppo_srt_rma_s0 --threads 2 --name ppo_srt_rma_student_s0
+after ppo_ctbr_rma_s0: env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train_adaptation.py --teacher runs/ppo_ctbr_rma_s0 --threads 2 --name ppo_ctbr_rma_student_s0
+# Stage 5: gate racing
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train_race.py --action ctbr --steps 60000000 --threads 2 --name race_ppo_ctbr_s0
+env OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python scripts/train_race.py --action srt --steps 60000000 --threads 2 --name race_ppo_srt_s0

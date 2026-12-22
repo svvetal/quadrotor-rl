@@ -47,8 +47,11 @@ th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line)}th:f
 thead th{color:var(--mute);font-weight:500;vertical-align:bottom;line-height:1.35}tbody b{color:var(--blue)}tr.cut td{border-bottom:1.5px solid var(--ink)}
 ol,ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:12px}
 pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.55}
+.eq{overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:18px 16px;margin:18px 0;font-size:19px}.eq math{margin:auto}
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.rw td,.rw th{text-align:left;vertical-align:top}.rw td:first-child{white-space:nowrap;font-size:17px;padding-right:20px}.rw td:last-child{width:210px;color:var(--mute)}.rw b{color:var(--ink)!important}
 footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);font-size:15px}
-@media(max-width:680px){.nums,.two{grid-template-columns:1fr;gap:18px}header{padding-top:36px}section{padding-top:44px}}
+@media(max-width:680px){.nums,.two{grid-template-columns:1fr;gap:18px}header{padding-top:36px}section{padding-top:44px}.eq{font-size:16px}}
 </style>
 </head>
 <body>
@@ -68,7 +71,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 48px;colo
   </dl>
 </header>
 
-<nav aria-label="Sections"><div class="wrap"><a href="#problem">Problem</a><a href="#method">Method</a><a href="#results">Results</a><a href="#videos">More videos</a><a href="#limits">Limits</a><a href="#future">Future work</a><a href="#learned">What I learned</a><a href="#reproduce">Reproduce</a><a href="#references">References</a></div></nav>
+<nav aria-label="Sections"><div class="wrap"><a href="#problem">Problem</a><a href="#method">Method</a><a href="#rewards">Rewards</a><a href="#results">Results</a><a href="#videos">More videos</a><a href="#limits">Limits</a><a href="#future">Future work</a><a href="#learned">What I learned</a><a href="#reproduce">Reproduce</a><a href="#references">References</a></div></nav>
 
 <main class="wrap">
 <section id="problem">
@@ -82,12 +85,50 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 48px;colo
   <h2>Train on many drones, then learn to recognise which one you are flying</h2>
   <figure><div class="fig"><img src="figures/diagram_workflow.svg" alt="Workflow: simulate, randomise, train, adapt, stress test, with failures feeding back into training."></div></figure>
   <h3>The training loop</h3>
-  <p class="text">The policy observes its state and the next 0.4 seconds of the path, and outputs total thrust and three body rates 100 times a second. The reward pays for staying close to the path and flying smoothly, with a large penalty for crashing. Every training flight draws new physics, known as domain randomisation<sup class="c">[<a href="#ref-7" title="Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World, IROS 2017">7</a>, <a href="#ref-8" title="Sim-to-Real Transfer of Robotic Control with Dynamics Randomization, ICRA 2018">8</a>]</sup>. Policies are trained with PPO<sup class="c">[<a href="#ref-9" title="Proximal Policy Optimization Algorithms, arXiv 2017">9</a>]</sup> or SAC<sup class="c">[<a href="#ref-10" title="Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor, ICML 2018">10</a>]</sup> using Stable-Baselines3<sup class="c">[<a href="#ref-11" title="Stable-Baselines3: Reliable Reinforcement Learning Implementations, JMLR 2021">11</a>]</sup>.</p>
+  <p class="text">The policy observes its state and the next 0.4 seconds of the path, and outputs total thrust and three body rates 100 times a second. The <a href="#rewards">reward</a> pays for staying close to the path and flying smoothly, with a large penalty for crashing. Every training flight draws new physics, known as domain randomisation<sup class="c">[<a href="#ref-7" title="Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World, IROS 2017">7</a>, <a href="#ref-8" title="Sim-to-Real Transfer of Robotic Control with Dynamics Randomization, ICRA 2018">8</a>]</sup>. Policies are trained with PPO<sup class="c">[<a href="#ref-9" title="Proximal Policy Optimization Algorithms, arXiv 2017">9</a>]</sup> or SAC<sup class="c">[<a href="#ref-10" title="Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor, ICML 2018">10</a>]</sup> using Stable-Baselines3<sup class="c">[<a href="#ref-11" title="Stable-Baselines3: Reliable Reinforcement Learning Implementations, JMLR 2021">11</a>]</sup>.</p>
   <figure><div class="fig"><img src="figures/diagram_rl_loop.svg" alt="Observation goes to the policy network, which outputs an action to the drone simulator. The simulator returns a reward and a new state."></div></figure>
   <h3>Adapting without being told</h3>
   <p class="text">A teacher policy is trained with access to the true physics, compressed into eight numbers. A student network then learns to estimate those eight numbers from the last 0.3 seconds of states and actions. In flight, only the student is needed. This follows Rapid Motor Adaptation (RMA)<sup class="c">[<a href="#ref-12" title="RMA: Rapid Motor Adaptation for Legged Robots, RSS 2021">12</a>]</sup>, first shown on legged robots. The student learns from flights it flies itself, as in DAgger<sup class="c">[<a href="#ref-13" title="A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning, AISTATS 2011">13</a>]</sup>.</p>
   <figure><div class="fig"><img src="figures/diagram_rma.svg" alt="Phase 1: true physics, encoder, latent z, policy. Phase 2: flight history, 1-D CNN, estimate of z, same frozen policy."></div></figure>
   <p class="text">I also trained a second kind of adaptive policy, which receives the disturbance estimate from a classical L1 observer as three extra inputs, as in DATT<sup class="c">[<a href="#ref-14" title="DATT: Deep Adaptive Trajectory Tracking for Quadrotor Control, CoRL 2023">14</a>]</sup>.</p>
+</section>
+
+<section id="rewards">
+  <h2>Rewards: how the policy knows what good flying is</h2>
+  <p class="text">Nobody shows the policy how to fly. It gets one number after every step, 100 times a second, and learns to make the total as large as it can. Designing that number is how I tell it what I want.</p>
+
+  <h3>Tracking a path</h3>
+  <div class="eq"><math display="block"><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><mo>‖</mo><msub><mi>e</mi><mi>p</mi></msub><mo>‖</mo><mo>−</mo><mn>0.2</mn><mo>‖</mo><msub><mi>e</mi><mi>v</mi></msub><mo>‖</mo><mo>−</mo><mn>0.05</mn><mo>‖</mo><mi>ω</mi><mo>‖</mo><mo>−</mo><mn>0.5</mn><mo>(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>&#8289;</mo><mi>θ</mi><mo>)</mo><mo>−</mo><mn>0.1</mn><msup><mrow><mo>‖</mo><msub><mi>a</mi><mi>t</mi></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></div>
+  <p class="text">Each step starts with one point for staying in the air. Every kind of bad flying then takes some of it away.</p>
+  <div class="tw"><table class="rw"><thead><tr><th>Term</th><th>What it asks for</th><th>Alone, it cancels the +1 at</th></tr></thead><tbody>
+<tr><td>+1</td><td><b>Alive bonus</b><br>Every step in the air is worth something, so flying on always has a future.</td><td></td></tr>
+<tr><td><math><mo>−</mo><mn>2</mn><mo>‖</mo><msub><mi>e</mi><mi>p</mi></msub><mo>‖</mo></math></td><td><b>Position error</b><br>The main goal: stay on the path.</td><td>0.5 m off the path</td></tr>
+<tr><td><math><mo>−</mo><mn>0.2</mn><mo>‖</mo><msub><mi>e</mi><mi>v</mi></msub><mo>‖</mo></math></td><td><b>Velocity error</b><br>Match the speed of the path, so the drone does not overshoot.</td><td>5 m/s too fast or slow</td></tr>
+<tr><td><math><mo>−</mo><mn>0.05</mn><mo>‖</mo><mi>ω</mi><mo>‖</mo></math></td><td><b>Spin</b><br>Turn only as fast as needed.</td><td>20 rad/s of spin</td></tr>
+<tr><td><math><mo>−</mo><mn>0.5</mn><mo>(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>&#8289;</mo><mi>θ</mi><mo>)</mo></math></td><td><b>Tilt</b><br>Prefer upright, but leaning is cheap because a quadrotor must lean to accelerate.</td><td>never: 0.5 at most before it counts as flipped</td></tr>
+<tr><td><math><mo>−</mo><mn>0.1</mn><msup><mrow><mo>‖</mo><msub><mi>a</mi><mi>t</mi></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></td><td><b>Action change</b><br>Avoid jerky commands. Squaring makes one big jump cost more than many small ones.</td><td>a jump across most of the command range</td></tr>
+</tbody></table></div>
+  <p class="text" style="margin-top:20px">The weights set exchange rates. Being 10 cm further from the path costs 0.2, the same as flying 1 m/s too fast or spinning 4 rad/s faster. So the policy will gladly spin or lean for a moment if that brings it back to the path.</p>
+
+  <p class="text">On 500 random paths with random physics, the RMA student earns 0.85 per step on average once it has settled. Position error takes the largest share of what is lost, 0.10, which is about 5 cm.</p>
+
+  <h3>Why crashing is so expensive</h3>
+  <p class="text">The policy maximises the discounted sum of future rewards, not just the next one:</p>
+  <div class="eq"><math display="block"><mi>G</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover><msup><mi>γ</mi><mi>k</mi></msup><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="1em"/><mi>γ</mi><mo>=</mo><mn>0.99</mn></math></div>
+  <p class="text">Rewards one second away (100 steps) count 0.37 times as much as rewards now. The weights add up to 100, so a perfect flight is worth 100 points. In steady flight the policy earns 0.85 per step, so its future is worth about 85. A crash takes a penalty of 20 <em>and</em> ends that future, about 105 points in all. Most of the cost of crashing is the flying it can no longer do.</p>
+  <p class="text">The same sum shows a weak spot. A drone stuck more than 0.6 m from the path forever would lose more than 20 points by flying on, so on paper crashing would be the better choice. The reward only works because the policy can get back to the path.</p>
+
+  <h3>Racing through gates</h3>
+  <div class="eq"><math display="block"><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><munder><mrow><mo>(</mo><msub><mi>d</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>)</mo></mrow><mtext>progress</mtext></munder><mo>+</mo><munder><mrow><mn>5</mn><mo>·</mo><mn>𝟙</mn><mo>[</mo><mtext>gate passed</mtext><mo>]</mo></mrow><mtext>gate bonus</mtext></munder><mo>−</mo><munder><mrow><mn>0.002</mn><mo>‖</mo><mi>ω</mi><mo>‖</mo></mrow><mtext>spin</mtext></munder><mo>−</mo><munder><mrow><mn>5</mn><mo>·</mo><mn>𝟙</mn><mo>[</mo><mtext>crash</mtext><mo>]</mo></mrow><mtext>crash</mtext></munder></math></div>
+  <p class="text">Here <math><mi>d</mi></math> is the distance to the next gate. There is no path to follow and no term for speed, yet the policy learns to fly fast. The reason is in how the rewards add up. Between two gates the progress terms cancel, leaving only the start and the end:</p>
+  <div class="eq"><math display="block"><munder><mo>∑</mo><mi>t</mi></munder><mo>(</mo><msub><mi>d</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>)</mo><mo>=</mo><msub><mi>d</mi><mtext>start</mtext></msub><mo>−</mo><msub><mi>d</mi><mtext>end</mtext></msub></math></div>
+  <p class="text">A slow lap and a fast lap therefore collect the same progress and the same seven gate bonuses. The only difference is <em>when</em>. Discounting shrinks a bonus the longer it takes to reach, so arriving sooner is worth more. At the racer's pace of 0.55 s per gate the next bonus is worth 2.9 points now; at the spline tracker's 0.85 s it is worth 2.1.</p>
+  <figure><div class="fig"><img loading="lazy" src="figures/rewards.svg" alt="Left: tracking reward falls from 1 at zero error to 0 at 0.5 metres and minus 3 at 2 metres. Right: the present value of a gate bonus falls with the time needed to reach it."></div>
+  <figcaption>Left: position error alone, with the other terms at zero. Right: the bonus of 5 shrinks by 1% for every hundredth of a second it takes to earn. This is what makes speed pay.</figcaption></figure>
+  <p class="text">The progress reward follows earlier work on drone racing<sup class="c">[<a href="#ref-15" title="Reaching the Limit in Autonomous Racing">15</a>, <a href="#ref-16" title="Champion-Level Drone Racing">16</a>]</sup>. Missing a gate counts as a crash, which stops the racer from cutting corners.</p>
+
+  <h3>The student has no reward</h3>
+  <p class="text">The RMA student<sup class="c">[<a href="#ref-12" title="RMA: Rapid Motor Adaptation for Legged Robots">12</a>]</sup> learns by copying, not by trial and error. It minimises the squared gap between its estimate and the teacher's eight numbers, <math><msup><mrow><mo>‖</mo><mover><mi>z</mi><mo>^</mo></mover><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn></msup></math>. The reward shaped the teacher, and the student inherits the result.</p>
 </section>
 
 <section id="results">
