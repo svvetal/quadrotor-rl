@@ -59,7 +59,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 48px;colo
   <h1>Learning to Fly Under Uncertainty</h1>
   <p class="sub">A reinforcement learning policy flies a 27 g quadrotor whose mass, motors, delay and wind it has never been told. It works them out from its last 0.3 seconds of flight.</p>
   <p class="by">Shubham Vetal<span>Robotic Systems Development (MRSD), The Robotics Institute, Carnegie Mellon University</span></p>
-  <div class="links"><a href="https://github.com/svvetal/quadrotor-rl">Code</a><a href="https://github.com/svvetal/quadrotor-rl/blob/main/paper/corl/report.pdf">Report (PDF)</a><a href="#videos">Videos</a></div>
+  <div class="links"><a href="https://github.com/svvetal/quadrotor-rl">Code</a><a href="project-report.pdf" target="_blank" rel="noopener">Report (PDF)</a><a href="#videos">Videos</a></div>
   <figure>
     <video src="videos/swarm_figure8.mp4" poster="posters/swarm_figure8.jpg" autoplay muted loop playsinline controls aria-label="One hundred drones with random physics fly a figure-8 under two controllers"></video>
     <figcaption>100 drones fly the same figure-8. Each has its own random mass, inertia, motors, delay and wind. The classical controller drifts and loses 10; the learned policy loses none. These are the first 100 flights of the test, not a selection.</figcaption>
@@ -211,7 +211,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 48px;colo
 <pre>git clone https://github.com/svvetal/quadrotor-rl && cd quadrotor-rl
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/robustness_study.py montecarlo</pre>
-  <p class="text">The <a href="https://github.com/svvetal/quadrotor-rl/blob/main/paper/corl/report.pdf">report</a> covers all 16 controllers, the training details and an earlier, smaller test suite.</p>
+  <p class="text">The <a href="project-report.pdf" target="_blank" rel="noopener">report</a> covers all 16 controllers, the training details and an earlier, smaller test suite.</p>
 </section>
 
 <section id="references">

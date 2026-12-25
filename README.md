@@ -4,7 +4,7 @@
 It is trained with reinforcement learning in simulation, works out the hidden physics from its last 0.3 s of flight,
 and crashes less than half as often as four classical controllers.
 
-[Project page with videos](https://svvetal.github.io/quadrotor-rl/) · [Report (PDF)](paper/corl/report.pdf) · [References](#references)
+[Project page with videos](https://svvetal.github.io/quadrotor-rl/) · [Report (PDF)](https://svvetal.github.io/quadrotor-rl/project-report.pdf) · [References](#references)
 
 ![100 drones with random physics: cascaded PD on the left, the RL policy on the right](docs/gifs/swarm_figure8.gif)
 
